@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ドッジボール スタッツ記録（8方向フリック＆放射状メニュー）</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #334155;
+      --card-opp: #2b3a55;
+      --card-active: #475569;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --result: #0d9488;
+      --starter: #2563eb;
+      --tap-flash: #f59e0b;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", sans-serif;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      overscroll-behavior: none;
+    }
+
+    /* 横長 7:3 分割 */
+    .app {
+      display: grid;
+      grid-template-columns: 70fr 30fr;
+      width: 100%;
+      height: 100dvh;
+      gap: 10px;
+      padding: 10px 0 10px 10px;
+    }
+
+    /* 左7割：操作エリア */
+    .left-pane {
+      display: grid;
+      grid-template-rows: 1fr auto auto;
+      gap: 10px;
+      min-height: 0;
+      padding: 10px 24px 10px 24px;
+      background: rgba(30, 41, 59, 0.32);
+      border-radius: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+      gap: 10px;
+      min-height: 0;
+    }
+    .btn {
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      font-size: clamp(1.1rem, 2.2vw, 1.55rem);
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+      padding: 2px;
+      transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease;
+    }
+    .btn.opponent {
+      background: var(--card-opp);
+      border-color: rgba(56, 189, 248, 0.35);
+      font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+    }
+    .btn.pressing {
+      transform: scale(0.96);
+      background: var(--card-active);
+      border-color: var(--accent);
+    }
+    .btn.tap-armed {
+      border-color: var(--tap-flash);
+      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.55);
+    }
+    .btn .sub {
+      font-size: 0.62rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .toolbar {
+      display: grid;
+      gap: 10px;
+    }
+    .toolbar.row-4 { grid-template-columns: repeat(4, 1fr); }
+    button.ctrl {
+      padding: 10px 6px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      background: var(--panel);
+      color: var(--text);
+    }
+    button.ctrl.starter { background: var(--starter); color: #eff6ff; }
+    button.ctrl.warn { background: #78350f; color: #fde68a; }
+    button.ctrl.result { background: var(--result); color: #f0fdfa; }
+    button.ctrl.primary { background: var(--accent); color: #0f172a; }
+    button.ctrl.danger { background: #7f1d1d; color: #fecaca; }
+    button.ctrl.game { background: #581c87; color: #f3e8ff; }
+
+    /* 右3割：記録ログ */
+    .right-pane {
+      background: var(--panel);
+      border-radius: 12px 0 0 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr;
+      gap: 8px;
+      min-height: 0;
+    }
+    .right-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 6px;
+    }
+    .right-header h1 { font-size: 0.92rem; margin: 0; }
+    .badge { font-size: 0.76rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+    .legend {
+      font-size: 0.65rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.55);
+      padding: 7px 8px;
+      border-radius: 8px;
+      line-height: 1.45;
+    }
+    .toast {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 4px solid var(--accent);
+      font-size: 0.78rem;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      word-break: break-all;
+    }
+
+    .log-wrap {
+      min-height: 0;
+      overflow-y: auto;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    th, td { padding: 5px 5px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+    th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+    tr.game-divider td {
+      background: rgba(168, 85, 247, 0.28);
+      color: #f3e8ff;
+      font-weight: 700;
+      text-align: center;
+    }
+    tr.result-row td {
+      background: rgba(13, 148, 136, 0.28);
+      color: #ccfbf1;
+      font-weight: 600;
+    }
+    tr.starter-row td {
+      background: rgba(37, 99, 235, 0.28);
+      color: #dbeafe;
+      font-weight: 600;
+    }
+
+    /* 8方向放射状メニュー（ダブルタップ押下中に表示） */
+    .radial-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      z-index: 80;
+      display: none;
+    }
+    .radial-overlay.open { display: block; }
+    .radial-ring {
+      position: fixed;
+      width: 240px;
+      height: 240px;
+      margin-left: -120px;
+      margin-top: -120px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .radial-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border-radius: 50%;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .radial-item {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      min-width: 82px;
+      padding: 5px 6px;
+      border-radius: 10px;
+      background: rgba(51, 65, 85, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--text);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.15;
+      transform: translate(-50%, -50%);
+      transition: background 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
+    }
+    .radial-item.active {
+      background: var(--accent);
+      border-color: #e0f2fe;
+      color: #0f172a;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h2 { margin: 0; font-size: 1rem; }
+    .modal label { font-size: 0.8rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
+    .modal input, .modal textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .modal textarea {
+      min-height: 220px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      resize: vertical;
+    }
+    .preset-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .preset-label strong { color: var(--text); font-size: 0.84rem; }
+
+    /* セレクタ（結果・先発共通） */
+    .pick-grid-18 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .pick-grid-13 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .pick-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .pick-btn.selected-ally {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+    }
+    .pick-btn.selected-out {
+      background: #d97706;
+      border-color: #fcd34d;
+      color: #fff;
+    }
+    .pick-btn.selected-opp {
+      background: #0d9488;
+      border-color: #5eead4;
+      color: #fff;
+    }
+    .selected-numbers {
+      font-size: 0.74rem;
+      color: var(--muted);
+      min-height: 18px;
+    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 左7割：操作エリア -->
+    <section class="left-pane" aria-label="操作エリア">
+      <div class="grid" id="grid"></div>
+
+      <div class="toolbar row-4">
+        <button class="ctrl" onclick="undoLast()">1つ戻す</button>
+        <button class="ctrl starter" onclick="openStarterModal()">先発</button>
+        <button class="ctrl warn" onclick="recordSpecial('Out of Bounds', 'O.B.')">O.B.</button>
+        <button class="ctrl warn" onclick="recordSpecial('Time Out', 'T.O.')">T.O.</button>
+      </div>
+
+      <div class="toolbar row-4">
+        <button class="ctrl result" onclick="openResultModal()">結果</button>
+        <button class="ctrl primary" onclick="openCsvModal()">CSV出力</button>
+        <button class="ctrl danger" onclick="clearLogs()">全消去</button>
+        <button class="ctrl game" onclick="startNewGame()">新規試合</button>
+      </div>
+    </section>
+
+    <!-- 右3割：記録ログ -->
+    <aside class="right-pane" aria-label="記録ログ">
+      <div class="right-header">
+        <h1>記録ログ</h1>
+        <span class="badge" id="countBadge">第1試合 / 0件</span>
+      </div>
+
+      <div class="legend">
+        <strong>1タップ</strong>：キャッチ ／ <strong>2連打</strong>：アウト ／ <strong>3連打</strong>：ヘッドアタック ／ <strong>長押し</strong>：その他のファウル<br />
+        <strong>8方向フリック</strong>：↑成功 ↓失敗 ←スルー →スルー失敗 ／ ↖ｱｼｽﾄｷｬｯﾁ ↗ｱｼｽﾄﾊﾟｽ ↘ﾊﾟｽｶｯﾄ ↙相手ﾊﾟｽｶｯﾄ<br />
+        <strong>2連打直後スライド</strong>：8方向放射状メニュー
+      </div>
+
+      <div class="toast" id="toast">操作待機中</div>
+
+      <div class="log-wrap">
+        <table>
+          <thead>
+            <tr><th>時刻</th><th>対象</th><th>種別</th><th>備考</th></tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ダブルタップ直後の8方向放射状メニュー -->
+  <div class="radial-overlay" id="radialOverlay">
+    <div class="radial-ring" id="radialRing">
+      <div class="radial-center">スライド<br />して離す</div>
+    </div>
+  </div>
+
+  <!-- その他のファウル入力モーダル（長押し） -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <h2 id="noteTitle">その他のファウル</h2>
+      <input type="text" id="noteInput" placeholder="ファウルの内容を入力（保存で記録）" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="ctrl" onclick="closeNoteModal(false)">キャンセル</button>
+        <button class="ctrl primary" onclick="closeNoteModal(true)">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 先発メンバーモーダル -->
+  <div class="modal-backdrop" id="starterModal">
+    <div class="modal">
+      <h2 id="starterTitle">第1試合 先発メンバー選択</h2>
+
+      <div class="preset-label">
+        <span>内野（1〜18 複数選択）</span>
+        <strong id="starterInCount">0人</strong>
+      </div>
+      <div class="pick-grid-18" id="starterInPicker"></div>
+      <div class="selected-numbers" id="starterInNumbers">選択中：なし</div>
+
+      <div class="preset-label">
+        <span>外野（1〜18 複数選択）</span>
+        <strong id="starterOutCount">0人</strong>
+      </div>
+      <div class="pick-grid-18" id="starterOutPicker"></div>
+      <div class="selected-numbers" id="starterOutNumbers">選択中：なし</div>
+
+      <div class="modal-actions">
+        <button class="ctrl" onclick="closeStarterModal(false)">キャンセル</button>
+        <button class="ctrl starter" onclick="closeStarterModal(true)">記録</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 試合結果モーダル -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal">
+      <h2 id="resultTitle">第1試合 結果入力</h2>
+
+      <div class="preset-label">
+        <span>自軍 内野生存者（1〜18 複数選択）</span>
+        <strong id="allyCountText">0人</strong>
+      </div>
+      <div class="pick-grid-18" id="allyPicker"></div>
+      <div class="selected-numbers" id="allyNumbersText">選択中：なし</div>
+
+      <div class="preset-label">
+        <span>相手 内野残数（0〜12 から1つ選択）</span>
+        <strong id="oppCountText">未選択</strong>
+      </div>
+      <div class="pick-grid-13" id="oppPicker"></div>
+
+      <label>
+        メモ（任意）
+        <input type="text" id="resultNoteInput" placeholder="例：サドンデス、Vポイントなど" autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button class="ctrl" onclick="closeResultModal(false)">キャンセル</button>
+        <button class="ctrl result" onclick="closeResultModal(true)">記録</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV表示＆ワンタップコピーモーダル -->
+  <div class="modal-backdrop" id="csvModal">
+    <div class="modal">
+      <h2>CSVデータ（Excel集計用・コピー）</h2>
+      <div class="preset-label"><span>列：試合番号 / 時刻 / 対象 / 背番号 / 区分 / 種別 / 備考</span></div>
+      <textarea id="csvTextarea" readonly></textarea>
+      <div class="modal-actions">
+        <button class="ctrl" onclick="closeCsvModal()">閉じる</button>
+        <button class="ctrl primary" id="copyCsvBtn" onclick="copyCsvText()">コピー</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "dodgeball_stats_v3";
+    const TAP_WINDOW_MS = 320;
+    const LONG_PRESS_MS = 450;
+    const MOVE_TOLERANCE = 8;
+    const SWIPE_THRESHOLD = 32;
+    const RADIAL_DEAD_ZONE = 30;
+    const RADIAL_RADIUS = 96;
+
+    const TARGETS = [
+      "1", "2", "3", "4",
+      "5", "6", "7", "8",
+      "9", "10", "11", "12",
+      "13", "14", "15", "16",
+      "17", "18", "相手内野", "相手外野"
+    ];
+
+    /* ① 通常の8方向フリック（1本指でそのまま弾く） */
+    const FLICK_ACTIONS = {
+      N:  "アタック成功",     // ↑ 上
+      NE: "アシストパス",     // ↗ 右上
+      E:  "スルー失敗",       // → 右
+      SE: "パスカット",       // ↘ 右下
+      S:  "アタック失敗",     // ↓ 下
+      SW: "相手パスカット",   // ↙ 左下
+      W:  "スルー",           // ← 左
+      NW: "アシストキャッチ"  // ↖ 左上
+    };
+
+    /* ② ダブルタップ直後の8方向放射状メニュー */
+    const RADIAL_ACTIONS = {
+      N:  "ノーコンパス",           // ↑ 上
+      NE: "外野ノータッチ",         // ↗ 右上
+      E:  "オーバーライン",         // → 右
+      SE: "アウトプレイ",           // ↘ 右下
+      S:  "キャッチミス",           // ↓ 下
+      SW: "ダブルパス",             // ↙ 左下
+      W:  "ファイブパス",           // ← 左
+      NW: "キープ・フォー・ファイブ" // ↖ 左上
+    };
+
+    const RADIAL_COORDS = [
+      { key: "N",  angleDeg: -90 },
+      { key: "NE", angleDeg: -45 },
+      { key: "E",  angleDeg:   0 },
+      { key: "SE", angleDeg:  45 },
+      { key: "S",  angleDeg:  90 },
+      { key: "SW", angleDeg: 135 },
+      { key: "W",  angleDeg: 180 },
+      { key: "NW", angleDeg: -135 }
+    ];
+
+    let logs = [];
+    let gameCount = 1;
+    let backupBeforeClear = null;
+    let pendingTarget = null;
+    let selectedStarterIn = new Set();
+    let selectedStarterOut = new Set();
+    let selectedAllySet = new Set();
+    let selectedOppCount = null;
+    const buttonStates = new Map();
+    const radialItemEls = new Map();
+
+    const gridEl = document.getElementById("grid");
+    const toastEl = document.getElementById("toast");
+    const logBodyEl = document.getElementById("logBody");
+    const countBadgeEl = document.getElementById("countBadge");
+
+    const radialOverlayEl = document.getElementById("radialOverlay");
+    const radialRingEl = document.getElementById("radialRing");
+
+    const noteModalEl = document.getElementById("noteModal");
+    const noteTitleEl = document.getElementById("noteTitle");
+    const noteInputEl = document.getElementById("noteInput");
+
+    const starterModalEl = document.getElementById("starterModal");
+    const starterTitleEl = document.getElementById("starterTitle");
+    const starterInPickerEl = document.getElementById("starterInPicker");
+    const starterOutPickerEl = document.getElementById("starterOutPicker");
+    const starterInCountEl = document.getElementById("starterInCount");
+    const starterOutCountEl = document.getElementById("starterOutCount");
+    const starterInNumbersEl = document.getElementById("starterInNumbers");
+    const starterOutNumbersEl = document.getElementById("starterOutNumbers");
+
+    const resultModalEl = document.getElementById("resultModal");
+    const resultTitleEl = document.getElementById("resultTitle");
+    const allyPickerEl = document.getElementById("allyPicker");
+    const oppPickerEl = document.getElementById("oppPicker");
+    const allyCountTextEl = document.getElementById("allyCountText");
+    const allyNumbersTextEl = document.getElementById("allyNumbersText");
+    const oppCountTextEl = document.getElementById("oppCountText");
+    const resultNoteInputEl = document.getElementById("resultNoteInput");
+
+    const csvModalEl = document.getElementById("csvModal");
+    const csvTextareaEl = document.getElementById("csvTextarea");
+    const copyCsvBtnEl = document.getElementById("copyCsvBtn");
+
+    function clearTextSelection() {
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (sel && sel.rangeCount > 0) {
+        try { sel.removeAllRanges(); } catch (_) {}
+      }
+    }
+
+    document.addEventListener("selectstart", (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      e.preventDefault();
+    });
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ gameCount, logs }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.logs)) logs = parsed.logs;
+        if (Number.isInteger(parsed.gameCount) && parsed.gameCount >= 1) gameCount = parsed.gameCount;
+        return logs.length > 0 || gameCount > 1;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function nowTime() {
+      return new Date().toTimeString().slice(0, 8);
+    }
+
+    function vibrate(pattern = 15) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (_) {}
+      }
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+    }
+
+    function formatTargetLabel(target) {
+      return /^\d+$/.test(target) ? `#${target}` : target;
+    }
+
+    function getDirection8(dx, dy) {
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      if (angle >= -22.5 && angle < 22.5) return "E";
+      if (angle >= 22.5 && angle < 67.5) return "SE";
+      if (angle >= 67.5 && angle < 112.5) return "S";
+      if (angle >= 112.5 && angle < 157.5) return "SW";
+      if (angle >= 157.5 || angle < -157.5) return "W";
+      if (angle >= -157.5 && angle < -112.5) return "NW";
+      if (angle >= -112.5 && angle < -67.5) return "N";
+      return "NE";
+    }
+
+    function initRadialMenu() {
+      RADIAL_COORDS.forEach(({ key, angleDeg }) => {
+        const rad = (angleDeg * Math.PI) / 180;
+        const x = Math.cos(rad) * RADIAL_RADIUS;
+        const y = Math.sin(rad) * RADIAL_RADIUS;
+        const el = document.createElement("div");
+        el.className = "radial-item";
+        el.textContent = RADIAL_ACTIONS[key];
+        el.style.marginLeft = `${x}px`;
+        el.style.marginTop = `${y}px`;
+        radialRingEl.appendChild(el);
+        radialItemEls.set(key, el);
+      });
+    }
+
+    function openRadialMenu(cx, cy) {
+      clearTextSelection();
+      const pad = 135;
+      const clampedX = Math.max(pad, Math.min(window.innerWidth - pad, cx));
+      const clampedY = Math.max(pad, Math.min(window.innerHeight - pad, cy));
+      radialRingEl.style.left = `${clampedX}px`;
+      radialRingEl.style.top = `${clampedY}px`;
+      highlightRadialDir(null);
+      radialOverlayEl.classList.add("open");
+      return { cx: clampedX, cy: clampedY };
+    }
+
+    function highlightRadialDir(dir) {
+      radialItemEls.forEach((el, key) => {
+        el.classList.toggle("active", key === dir);
+      });
+    }
+
+    function closeRadialMenu() {
+      radialOverlayEl.classList.remove("open");
+      highlightRadialDir(null);
+      clearTextSelection();
+    }
+
+    function recordEvent(target, action, note = "", rowType = "normal") {
+      backupBeforeClear = null;
+      logs.push({
+        time: nowTime(),
+        game: gameCount,
+        target,
+        action,
+        note,
+        rowType
+      });
+      saveState();
+      renderLogs();
+      if (rowType === "game") {
+        showToast(`=== ${action}（第${gameCount}試合） ===`);
+      } else if (rowType === "result") {
+        showToast(`結果記録：${note}`);
+      } else if (rowType === "starter") {
+        showToast(`先発記録：${note}`);
+      } else {
+        showToast(`${formatTargetLabel(target)} → ${action}${note ? `（${note}）` : ""}`);
+      }
+      vibrate(15);
+    }
+
+    function recordSpecial(actionText, buttonLabel) {
+      recordEvent("-", actionText, `ボタン:${buttonLabel}`);
+    }
+
+    function startNewGame() {
+      gameCount += 1;
+      recordEvent("-", "新規試合", `第${gameCount}試合開始`, "game");
+    }
+
+    /* 先発モーダル */
+    function createStarterPickers() {
+      starterInPickerEl.innerHTML = "";
+      starterOutPickerEl.innerHTML = "";
+
+      for (let i = 1; i <= 18; i++) {
+        const btnIn = document.createElement("button");
+        btnIn.type = "button";
+        btnIn.className = "pick-btn";
+        btnIn.dataset.num = String(i);
+        btnIn.textContent = String(i);
+        btnIn.addEventListener("click", () => {
+          if (selectedStarterIn.has(i)) selectedStarterIn.delete(i);
+          else selectedStarterIn.add(i);
+          updateStarterPickerUI();
+        });
+        starterInPickerEl.appendChild(btnIn);
+
+        const btnOut = document.createElement("button");
+        btnOut.type = "button";
+        btnOut.className = "pick-btn";
+        btnOut.dataset.num = String(i);
+        btnOut.textContent = String(i);
+        btnOut.addEventListener("click", () => {
+          if (selectedStarterOut.has(i)) selectedStarterOut.delete(i);
+          else selectedStarterOut.add(i);
+          updateStarterPickerUI();
+        });
+        starterOutPickerEl.appendChild(btnOut);
+      }
+    }
+
+    function updateStarterPickerUI() {
+      const sortedIn = [...selectedStarterIn].sort((a, b) => a - b);
+      starterInCountEl.textContent = `${sortedIn.length}人`;
+      starterInNumbersEl.textContent = sortedIn.length > 0
+        ? `選択中：${sortedIn.map(n => `#${n}`).join(", ")}`
+        : "選択中：なし";
+
+      starterInPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.classList.toggle("selected-ally", selectedStarterIn.has(Number(btn.dataset.num)));
+      });
+
+      const sortedOut = [...selectedStarterOut].sort((a, b) => a - b);
+      starterOutCountEl.textContent = `${sortedOut.length}人`;
+      starterOutNumbersEl.textContent = sortedOut.length > 0
+        ? `選択中：${sortedOut.map(n => `#${n}`).join(", ")}`
+        : "選択中：なし";
+
+      starterOutPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.classList.toggle("selected-out", selectedStarterOut.has(Number(btn.dataset.num)));
+      });
+    }
+
+    function openStarterModal() {
+      starterTitleEl.textContent = `第${gameCount}試合 先発メンバー選択`;
+      selectedStarterIn = new Set();
+      selectedStarterOut = new Set();
+      updateStarterPickerUI();
+      starterModalEl.classList.add("open");
+    }
+
+    function closeStarterModal(save) {
+      if (save) {
+        const sortedIn = [...selectedStarterIn].sort((a, b) => a - b);
+        const sortedOut = [...selectedStarterOut].sort((a, b) => a - b);
+        const inText = sortedIn.length > 0 ? sortedIn.map(n => `#${n}`).join(",") : "なし";
+        const outText = sortedOut.length > 0 ? sortedOut.map(n => `#${n}`).join(",") : "なし";
+        const summary = `内野${sortedIn.length}人(${inText}) / 外野${sortedOut.length}人(${outText})`;
+        recordEvent(`第${gameCount}試合`, "先発", summary, "starter");
+      }
+      starterModalEl.classList.remove("open");
+    }
+
+    /* 結果モーダル */
+    function createResultPickers() {
+      allyPickerEl.innerHTML = "";
+      for (let i = 1; i <= 18; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pick-btn";
+        btn.dataset.num = String(i);
+        btn.textContent = String(i);
+        btn.addEventListener("click", () => {
+          if (selectedAllySet.has(i)) selectedAllySet.delete(i);
+          else selectedAllySet.add(i);
+          updateResultPickerUI();
+        });
+        allyPickerEl.appendChild(btn);
+      }
+
+      oppPickerEl.innerHTML = "";
+      for (let i = 0; i <= 12; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pick-btn";
+        btn.dataset.opp = String(i);
+        btn.textContent = String(i);
+        btn.addEventListener("click", () => {
+          selectedOppCount = selectedOppCount === i ? null : i;
+          updateResultPickerUI();
+        });
+        oppPickerEl.appendChild(btn);
+      }
+    }
+
+    function updateResultPickerUI() {
+      const sorted = [...selectedAllySet].sort((a, b) => a - b);
+      allyCountTextEl.textContent = `${sorted.length}人`;
+      allyNumbersTextEl.textContent = sorted.length > 0
+        ? `選択中：${sorted.map(n => `#${n}`).join(", ")}`
+        : "選択中：なし";
+
+      allyPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.classList.toggle("selected-ally", selectedAllySet.has(Number(btn.dataset.num)));
+      });
+
+      oppCountTextEl.textContent = selectedOppCount === null ? "未選択" : `${selectedOppCount}人`;
+      oppPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.classList.toggle("selected-opp", selectedOppCount === Number(btn.dataset.opp));
+      });
+    }
+
+    function openResultModal() {
+      resultTitleEl.textContent = `第${gameCount}試合 結果入力`;
+      selectedAllySet = new Set();
+      selectedOppCount = null;
+      resultNoteInputEl.value = "";
+      updateResultPickerUI();
+      resultModalEl.classList.add("open");
+    }
+
+    function closeResultModal(save) {
+      if (save) {
+        const sortedAlly = [...selectedAllySet].sort((a, b) => a - b);
+        const allySummary = sortedAlly.length > 0
+          ? `${sortedAlly.length}人(${sortedAlly.map(n => `#${n}`).join(",")})`
+          : "0人";
+        const oppSummary = selectedOppCount === null ? "-" : `${selectedOppCount}人`;
+        const memo = resultNoteInputEl.value.trim();
+        const summary = `自軍残${allySummary} / 相手残${oppSummary}`;
+        recordEvent(`第${gameCount}試合`, "結果", memo ? `${summary}（${memo}）` : summary, "result");
+      }
+      resultModalEl.classList.remove("open");
+    }
+
+    function renderLogs() {
+      countBadgeEl.textContent = `第${gameCount}試合 / ${logs.length}件`;
+      logBodyEl.innerHTML = [...logs]
+        .reverse()
+        .map(row => {
+          if (row.rowType === "game") {
+            return `
+              <tr class="game-divider">
+                <td>${row.time}</td>
+                <td colspan="3">新規試合（${escapeHtml(row.note)}）</td>
+              </tr>
+            `;
+          }
+          let cls = "";
+          if (row.rowType === "result") cls = ' class="result-row"';
+          else if (row.rowType === "starter") cls = ' class="starter-row"';
+          return `
+            <tr${cls}>
+              <td>${row.time}</td>
+              <td><strong>${escapeHtml(row.target)}</strong></td>
+              <td>${escapeHtml(row.action)}</td>
+              <td>${escapeHtml(row.note)}</td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function openNoteModal(target) {
+      pendingTarget = target;
+      noteTitleEl.textContent = `${formatTargetLabel(target)} その他のファウル`;
+      noteInputEl.value = "";
+      noteModalEl.classList.add("open");
+    }
+
+    function closeNoteModal(save) {
+      if (save && pendingTarget !== null) {
+        const text = noteInputEl.value.trim();
+        recordEvent(pendingTarget, "その他のファウル", text || "(内容なし)");
+      }
+      pendingTarget = null;
+      noteModalEl.classList.remove("open");
+    }
+
+    noteInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") closeNoteModal(true);
+      if (e.key === "Escape") closeNoteModal(false);
+    });
+
+    function resetTapState(target, btn) {
+      const st = buttonStates.get(target);
+      if (!st) return;
+      clearTimeout(st.tapTimer);
+      st.tapTimer = null;
+      st.tapCount = 0;
+      btn.classList.remove("tap-armed");
+    }
+
+    function flushTapCount(target, btn) {
+      const st = buttonStates.get(target);
+      if (!st) return;
+      const count = st.tapCount;
+      st.tapCount = 0;
+      st.tapTimer = null;
+      btn.classList.remove("tap-armed");
+
+      if (count === 1) {
+        recordEvent(target, "キャッチ");
+      } else if (count === 2) {
+        recordEvent(target, "アウト");
+      } else if (count >= 3) {
+        recordEvent(target, "ヘッドアタック");
+      }
+    }
+
+    function createGrid() {
+      TARGETS.forEach(target => {
+        const isOpponent = target.startsWith("相手");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn${isOpponent ? " opponent" : ""}`;
+        btn.innerHTML = `<span>${target}</span><span class="sub">tap / 8-flick</span>`;
+
+        const state = {
+          pointerId: null,
+          startX: 0,
+          startY: 0,
+          longPressTimer: null,
+          longPressed: false,
+          swiped: false,
+          radialActive: false,
+          radialCenterX: 0,
+          radialCenterY: 0,
+          radialDir: null,
+          tapCount: 0,
+          tapTimer: null
+        };
+        buttonStates.set(target, state);
+
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          clearTextSelection();
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          state.pointerId = e.pointerId;
+          state.startX = e.clientX;
+          state.startY = e.clientY;
+          state.longPressed = false;
+          state.swiped = false;
+          state.radialActive = false;
+          state.radialDir = null;
+          btn.classList.add("pressing");
+
+          // ダブルタップ直後の押下なら、そのまま8方向放射状メニューを表示
+          if (state.tapCount === 1 && state.tapTimer !== null) {
+            clearTimeout(state.tapTimer);
+            state.tapTimer = null;
+            state.radialActive = true;
+            const pos = openRadialMenu(e.clientX, e.clientY);
+            state.radialCenterX = pos.cx;
+            state.radialCenterY = pos.cy;
+            clearTimeout(state.longPressTimer);
+            return;
+          }
+
+          clearTimeout(state.longPressTimer);
+          state.longPressTimer = setTimeout(() => {
+            if (state.pointerId === e.pointerId && !state.swiped && !state.radialActive) {
+              state.longPressed = true;
+              resetTapState(target, btn);
+              btn.classList.remove("pressing");
+              vibrate([20, 30, 20]);
+              openNoteModal(target);
+            }
+          }, LONG_PRESS_MS);
+        });
+
+        btn.addEventListener("pointermove", (e) => {
+          if (state.pointerId !== e.pointerId || state.longPressed) return;
+
+          if (state.radialActive) {
+            clearTextSelection();
+            const dx = e.clientX - state.radialCenterX;
+            const dy = e.clientY - state.radialCenterY;
+            const dist = Math.hypot(dx, dy);
+            if (dist >= RADIAL_DEAD_ZONE) {
+              state.radialDir = getDirection8(dx, dy);
+              highlightRadialDir(state.radialDir);
+            } else {
+              state.radialDir = null;
+              highlightRadialDir(null);
+            }
+            return;
+          }
+
+          if (state.swiped) return;
+          const dx = e.clientX - state.startX;
+          const dy = e.clientY - state.startY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist >= SWIPE_THRESHOLD) {
+            state.swiped = true;
+            clearTimeout(state.longPressTimer);
+            resetTapState(target, btn);
+            btn.classList.remove("pressing");
+
+            const dir = getDirection8(dx, dy);
+            const action = FLICK_ACTIONS[dir];
+            if (action) recordEvent(target, action);
+          } else if (dist > MOVE_TOLERANCE) {
+            clearTimeout(state.longPressTimer);
+          }
+        });
+
+        const finishPointer = (e) => {
+          if (state.pointerId !== e.pointerId) return;
+          state.pointerId = null;
+          btn.classList.remove("pressing");
+          clearTimeout(state.longPressTimer);
+
+          if (state.radialActive) {
+            const chosenDir = state.radialDir;
+            state.radialActive = false;
+            state.radialDir = null;
+            closeRadialMenu();
+
+            if (chosenDir && RADIAL_ACTIONS[chosenDir]) {
+              resetTapState(target, btn);
+              recordEvent(target, RADIAL_ACTIONS[chosenDir]);
+              return;
+            }
+          }
+
+          if (state.longPressed || state.swiped) return;
+
+          state.tapCount += 1;
+          btn.classList.add("tap-armed");
+          showToast(`${formatTargetLabel(target)}：${state.tapCount}タップ受付中...`);
+          clearTimeout(state.tapTimer);
+          state.tapTimer = setTimeout(() => flushTapCount(target, btn), TAP_WINDOW_MS);
+        };
+
+        btn.addEventListener("pointerup", finishPointer);
+        btn.addEventListener("pointercancel", finishPointer);
+        btn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        gridEl.appendChild(btn);
+      });
+    }
+
+    function undoLast() {
+      if (backupBeforeClear) {
+        logs = backupBeforeClear.logs;
+        gameCount = backupBeforeClear.gameCount;
+        backupBeforeClear = null;
+        saveState();
+        renderLogs();
+        showToast(`全消去を取り消して復元しました（第${gameCount}試合 / ${logs.length}件）`);
+        return;
+      }
+
+      if (logs.length === 0) {
+        showToast("取り消す記録がありません");
+        return;
+      }
+      const removed = logs.pop();
+      if (removed.rowType === "game" && gameCount > 1) {
+        gameCount -= 1;
+      }
+      saveState();
+      renderLogs();
+      showToast(`取消：${removed.rowType === "game" ? "新規試合" : `${formatTargetLabel(removed.target)} ${removed.action}`}`);
+    }
+
+    function clearLogs() {
+      if (logs.length === 0 && gameCount === 1) {
+        showToast("消去する記録がありません");
+        return;
+      }
+      backupBeforeClear = {
+        gameCount,
+        logs: logs.map(row => ({ ...row }))
+      };
+      logs = [];
+      gameCount = 1;
+      saveState();
+      renderLogs();
+      showToast("全消去しました（間違えたら「1つ戻す」で復元できます）");
+    }
+
+    function classifyRow(row) {
+      const t = String(row.target);
+      const isNum = /^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= 18;
+      const number = isNum ? t : "";
+      let division = "システム";
+      if (isNum) division = "自軍";
+      else if (t.startsWith("相手")) division = "相手";
+      else if (row.rowType === "game" || row.rowType === "result" || row.rowType === "starter") division = "試合";
+      return { number, division };
+    }
+
+    function buildCsvString() {
+      const header = ["試合番号", "時刻", "対象", "背番号", "区分", "種別", "備考"];
+      const rows = logs.map(r => {
+        const { number, division } = classifyRow(r);
+        return [r.game, r.time, r.target, number, division, r.action, r.note]
+          .map(v => `"${String(v).replace(/"/g, '""')}"`)
+          .join(",");
+      });
+      return [header.join(","), ...rows].join("\n");
+    }
+
+    function openCsvModal() {
+      if (logs.length === 0) {
+        showToast("出力する記録がありません");
+        return;
+      }
+      csvTextareaEl.value = buildCsvString();
+      copyCsvBtnEl.textContent = "コピー";
+      csvModalEl.classList.add("open");
+    }
+
+    function closeCsvModal() {
+      csvModalEl.classList.remove("open");
+    }
+
+    async function copyCsvText() {
+      const text = csvTextareaEl.value;
+      if (!text) return;
+
+      let copied = false;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch (_) {}
+      }
+
+      if (!copied) {
+        try {
+          csvTextareaEl.focus();
+          csvTextareaEl.select();
+          csvTextareaEl.setSelectionRange(0, text.length);
+          copied = document.execCommand("copy");
+        } catch (_) {}
+      }
+
+      if (copied) {
+        copyCsvBtnEl.textContent = "コピー済み";
+        showToast("CSVをクリップボードにコピーしました");
+        vibrate(15);
+      } else {
+        csvTextareaEl.focus();
+        csvTextareaEl.select();
+        showToast("自動コピー非対応です。選択中の文字を手動コピーしてください");
+      }
+    }
+
+    initRadialMenu();
+    createStarterPickers();
+    createResultPickers();
+    createGrid();
+    const restored = loadState();
+    renderLogs();
+    if (restored) {
+      showToast(`前回の記録を復元しました（第${gameCount}試合 / ${logs.length}件）`);
+    }
+  </script>
+</body>
+</html>
