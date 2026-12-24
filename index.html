@@ -333,6 +333,11 @@
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
     }
+    .pick-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
     .pick-btn {
       padding: 8px 4px;
       border-radius: 8px;
@@ -356,6 +361,11 @@
     .pick-btn.selected-opp {
       background: #0d9488;
       border-color: #5eead4;
+      color: #fff;
+    }
+    .pick-btn.selected-jb {
+      background: #7c3aed;
+      border-color: #c4b5fd;
       color: #fff;
     }
     .selected-numbers {
@@ -450,6 +460,21 @@
       </div>
       <div class="pick-grid-18" id="starterOutPicker"></div>
       <div class="selected-numbers" id="starterOutNumbers">選択中：なし</div>
+
+      <div class="preset-label">
+        <span>ジャンプボール（1〜18 から1人選択）</span>
+        <strong id="starterJbPlayerText">未選択</strong>
+      </div>
+      <div class="pick-grid-18" id="starterJbPlayerPicker"></div>
+
+      <div class="preset-label">
+        <span>ジャンプボール結果（1つ選択）</span>
+        <strong id="starterJbResultText">未選択</strong>
+      </div>
+      <div class="pick-grid-2" id="starterJbResultPicker">
+        <button type="button" class="pick-btn" data-jb-res="自軍ボール">自軍ボール</button>
+        <button type="button" class="pick-btn" data-jb-res="相手ボール">相手ボール</button>
+      </div>
 
       <div class="modal-actions">
         <button class="ctrl" onclick="closeStarterModal(false)">キャンセル</button>
@@ -558,6 +583,8 @@
     let pendingTarget = null;
     let selectedStarterIn = new Set();
     let selectedStarterOut = new Set();
+    let selectedStarterJbPlayer = null;
+    let selectedStarterJbResult = null;
     let selectedAllySet = new Set();
     let selectedOppCount = null;
     const buttonStates = new Map();
@@ -583,6 +610,10 @@
     const starterOutCountEl = document.getElementById("starterOutCount");
     const starterInNumbersEl = document.getElementById("starterInNumbers");
     const starterOutNumbersEl = document.getElementById("starterOutNumbers");
+    const starterJbPlayerPickerEl = document.getElementById("starterJbPlayerPicker");
+    const starterJbPlayerTextEl = document.getElementById("starterJbPlayerText");
+    const starterJbResultPickerEl = document.getElementById("starterJbResultPicker");
+    const starterJbResultTextEl = document.getElementById("starterJbResultText");
 
     const resultModalEl = document.getElementById("resultModal");
     const resultTitleEl = document.getElementById("resultTitle");
@@ -735,6 +766,7 @@
     function createStarterPickers() {
       starterInPickerEl.innerHTML = "";
       starterOutPickerEl.innerHTML = "";
+      starterJbPlayerPickerEl.innerHTML = "";
 
       for (let i = 1; i <= 18; i++) {
         const btnIn = document.createElement("button");
@@ -760,7 +792,26 @@
           updateStarterPickerUI();
         });
         starterOutPickerEl.appendChild(btnOut);
+
+        const btnJb = document.createElement("button");
+        btnJb.type = "button";
+        btnJb.className = "pick-btn";
+        btnJb.dataset.num = String(i);
+        btnJb.textContent = String(i);
+        btnJb.addEventListener("click", () => {
+          selectedStarterJbPlayer = selectedStarterJbPlayer === i ? null : i;
+          updateStarterPickerUI();
+        });
+        starterJbPlayerPickerEl.appendChild(btnJb);
       }
+
+      starterJbResultPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.jbRes;
+          selectedStarterJbResult = selectedStarterJbResult === val ? null : val;
+          updateStarterPickerUI();
+        });
+      });
     }
 
     function updateStarterPickerUI() {
@@ -783,12 +834,26 @@
       starterOutPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
         btn.classList.toggle("selected-out", selectedStarterOut.has(Number(btn.dataset.num)));
       });
+
+      starterJbPlayerTextEl.textContent = selectedStarterJbPlayer === null ? "未選択" : `#${selectedStarterJbPlayer}`;
+      starterJbPlayerPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        btn.classList.toggle("selected-jb", selectedStarterJbPlayer === Number(btn.dataset.num));
+      });
+
+      starterJbResultTextEl.textContent = selectedStarterJbResult === null ? "未選択" : selectedStarterJbResult;
+      starterJbResultPickerEl.querySelectorAll(".pick-btn").forEach(btn => {
+        const res = btn.dataset.jbRes;
+        btn.classList.toggle("selected-ally", selectedStarterJbResult === res && res === "自軍ボール");
+        btn.classList.toggle("selected-opp", selectedStarterJbResult === res && res === "相手ボール");
+      });
     }
 
     function openStarterModal() {
       starterTitleEl.textContent = `第${gameCount}試合 先発メンバー選択`;
       selectedStarterIn = new Set();
       selectedStarterOut = new Set();
+      selectedStarterJbPlayer = null;
+      selectedStarterJbResult = null;
       updateStarterPickerUI();
       starterModalEl.classList.add("open");
     }
@@ -799,7 +864,9 @@
         const sortedOut = [...selectedStarterOut].sort((a, b) => a - b);
         const inText = sortedIn.length > 0 ? sortedIn.map(n => `#${n}`).join(",") : "なし";
         const outText = sortedOut.length > 0 ? sortedOut.map(n => `#${n}`).join(",") : "なし";
-        const summary = `内野${sortedIn.length}人(${inText}) / 外野${sortedOut.length}人(${outText})`;
+        const jbPlayerText = selectedStarterJbPlayer === null ? "-" : `#${selectedStarterJbPlayer}`;
+        const jbResultText = selectedStarterJbResult === null ? "-" : selectedStarterJbResult;
+        const summary = `内野${sortedIn.length}人(${inText}) / 外野${sortedOut.length}人(${outText}) / JB:${jbPlayerText}(${jbResultText})`;
         recordEvent(`第${gameCount}試合`, "先発", summary, "starter");
       }
       starterModalEl.classList.remove("open");
