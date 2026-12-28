@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ドッジボール スタッツ記録（完全版）</title>
+  <title>ドッジボール スタッツ記録（20人対応・VP判定改善・PDF拡張版）</title>
   <script>
     window.addEventListener("error", function (e) {
       var el = document.getElementById("toast");
@@ -93,11 +93,6 @@
       padding: 2px;
       min-height: 0;
       transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease;
-    }
-    .btn.opponent {
-      background: var(--card-opp);
-      border-color: rgba(56, 189, 248, 0.35);
-      font-size: clamp(0.85rem, 1.45vw, 1.08rem);
     }
     .btn.pressing {
       transform: scale(0.96);
@@ -253,10 +248,10 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--panel); border-radius: 14px; padding: 16px;
-      width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
       display: flex; flex-direction: column; gap: 10px;
     }
-    .modal.wide { max-width: 1120px; }
+    .modal.wide { max-width: 1160px; }
     .modal h2 { margin: 0; font-size: 1rem; }
     .modal label { font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
     .modal input, .modal select, .modal textarea {
@@ -268,16 +263,16 @@
       min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.78rem; line-height: 1.4; resize: vertical;
     }
-    .row-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
-    .row-3 { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
-    .roster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 8px; }
-    .roster-item { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 4px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
+    .roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; }
+    .roster-item { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 4px; }
     .roster-num {
-      font-weight: 800; font-size: 0.78rem; color: var(--accent);
+      font-weight: 800; font-size: 0.74rem; color: var(--accent);
       text-align: center; background: rgba(15, 23, 42, 0.7); border-radius: 6px; padding: 6px 0;
     }
     .roster-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-    .roster-inputs select, .roster-inputs input { padding: 5px 5px; font-size: 0.76rem; }
+    .roster-inputs select, .roster-inputs input { padding: 4px 5px; font-size: 0.72rem; }
     .preset-label { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .preset-label strong { color: var(--text); font-size: 0.84rem; }
     .auto-score-box {
@@ -322,12 +317,12 @@
     }
     .stepper button:active { background: var(--accent); color: #0f172a; }
 
-    .pick-grid-18 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+    .pick-grid-20 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
     .pick-grid-13 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .pick-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .pick-btn {
-      padding: 8px 4px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
-      background: var(--card); color: var(--text); font-weight: 700; font-size: 0.86rem; cursor: pointer;
+      padding: 7px 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+      background: var(--card); color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer;
     }
     .pick-btn.selected-ally { background: #0284c7; border-color: #7dd3fc; color: #fff; }
     .pick-btn.selected-out { background: #d97706; border-color: #fcd34d; color: #fff; }
@@ -339,53 +334,55 @@
     /* PDFレポート */
     .report-sheet {
       background: #ffffff; color: #111827; border-radius: 8px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+      padding: 7px 9px; display: flex; flex-direction: column; gap: 5px;
       -webkit-user-select: text; user-select: text;
     }
     .report-header {
-      display: flex; justify-content: space-between; align-items: baseline;
-      border-bottom: 2px solid #0f172a; padding-bottom: 3px; gap: 10px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+      border-bottom: 2px solid #0f172a; padding-bottom: 3px; gap: 8px;
     }
-    .report-title { font-size: 0.96rem; font-weight: 800; color: #0f172a; }
-    .report-summary { font-size: 0.76rem; font-weight: 700; color: #0f766e; white-space: nowrap; }
+    .report-title { font-size: 0.9rem; font-weight: 800; color: #0f172a; }
+    .report-submeta { font-size: 0.72rem; font-weight: 700; color: #334155; }
+    .report-summary { font-size: 0.74rem; font-weight: 700; color: #0f766e; white-space: nowrap; }
     table.report-table {
       width: 100%; table-layout: fixed; border-collapse: collapse;
-      font-size: 0.54rem; line-height: 1.15; color: #111827;
+      font-size: 0.52rem; line-height: 1.12; color: #111827;
     }
     table.report-table th, table.report-table td {
-      border: 1px solid #64748b; padding: 1.5px 1px; text-align: center;
+      border: 1px solid #64748b; padding: 1.2px 1px; text-align: center;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     table.report-table th { background: #e2e8f0; font-weight: 700; color: #0f172a; }
     table.report-table th.col-rate, table.report-table td.col-rate { background: #c0e6f5 !important; }
     table.report-table th.col-foul, table.report-table td.col-foul { background: #e5e7eb !important; }
+    table.report-table tbody tr:nth-child(odd) td.col-foul { background: #fdf2f8 !important; }
+    table.report-table tbody tr:nth-child(odd) td:not(.col-rate):not(.col-foul) { background: #fdf2f8; }
+    table.report-table tbody tr:nth-child(even) td:not(.col-rate):not(.col-foul) { background: #ffffff; }
     table.report-table th.contrib-sep, table.report-table td.contrib-sep {
       border-left: 2.5px solid #0f172a !important;
     }
-    table.report-table tbody tr:nth-child(odd) td:not(.col-rate):not(.col-foul) { background: #fdf2f8; }
-    table.report-table tbody tr:nth-child(even) td:not(.col-rate):not(.col-foul) { background: #ffffff; }
     table.report-table tr.total-row td { background: #dbeafe !important; font-weight: 800; border-top: 2px solid #0f172a; }
-    table.report-table tr.group-head th { background: #cbd5e1; font-size: 0.56rem; }
+    table.report-table tr.group-head th { background: #cbd5e1; font-size: 0.54rem; }
     table.report-table td.name-col { text-align: left; padding-left: 2px; font-weight: 600; }
 
-    .report-bottom-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 6px; align-items: start; }
+    .report-bottom-grid { display: grid; grid-template-columns: 2.5fr 1fr; gap: 6px; align-items: start; }
     .report-results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
-    table.res-table { width: 100%; border-collapse: collapse; font-size: 0.56rem; line-height: 1.2; color: #111827; }
-    table.res-table th, table.res-table td { border: 1px solid #64748b; padding: 1.5px 3px; text-align: center; white-space: nowrap; }
+    table.res-table { width: 100%; border-collapse: collapse; font-size: 0.54rem; line-height: 1.18; color: #111827; }
+    table.res-table th, table.res-table td { border: 1px solid #64748b; padding: 1.4px 3px; text-align: center; white-space: nowrap; }
     table.res-table th { background: #e2e8f0; font-weight: 700; }
     table.res-table tbody tr:nth-child(odd) td { background: #fdf2f8; }
     table.res-table tr.win-row td.res-cell { color: #0f766e; font-weight: 800; }
     table.res-table tr.lose-row td.res-cell { color: #b91c1c; font-weight: 800; }
 
-    @page { size: A4 landscape; margin: 6mm; }
+    @page { size: A4 landscape; margin: 5mm; }
     @media print {
       html, body { width: auto; height: auto; overflow: visible; background: #ffffff !important; }
       .app, .radial-overlay, #noteModal, #metaModal, #starterModal, #resultModal, #csvModal, .no-print { display: none !important; }
       #reportModal { display: block !important; position: static !important; background: none !important; padding: 0 !important; }
       #reportModal .modal { max-width: none !important; max-height: none !important; overflow: visible !important; padding: 0 !important; border-radius: 0 !important; background: #ffffff !important; }
       .report-sheet { padding: 0 !important; border-radius: 0 !important; page-break-inside: avoid; }
-      table.report-table { font-size: 5.8pt; }
-      table.res-table { font-size: 6.2pt; }
+      table.report-table { font-size: 5.5pt; }
+      table.res-table { font-size: 5.9pt; }
     }
   </style>
 </head>
@@ -436,10 +433,44 @@
   <!-- 大会・選手名簿モーダル -->
   <div class="modal-backdrop" id="metaModal">
     <div class="modal">
-      <h2>大会情報・選手名簿（1〜18番）</h2>
-      <div class="row-2">
-        <label>大会名・練習試合名<input type="text" id="metaTournament" autocomplete="off" /></label>
+      <h2>大会情報・選手名簿（1〜20番）</h2>
+      <div class="row-3">
+        <label>大会名・練習試合名<input type="text" id="metaTournament" placeholder="例：高松練習試合" autocomplete="off" /></label>
+        <label>会場名<input type="text" id="metaVenue" placeholder="例：松下体育館" autocomplete="off" /></label>
         <label>開催日<input type="date" id="metaDate" /></label>
+      </div>
+      <div class="row-2">
+        <label>
+          予選結果（ブロック＋順位）
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <select id="metaQualBlock">
+              <option value="">ブロック未選択</option>
+              <option value="A">Aブロック</option><option value="B">Bブロック</option><option value="C">Cブロック</option><option value="D">Dブロック</option>
+              <option value="E">Eブロック</option><option value="F">Fブロック</option><option value="G">Gブロック</option><option value="H">Hブロック</option>
+              <option value="I">Iブロック</option><option value="J">Jブロック</option><option value="K">Kブロック</option><option value="L">Lブロック</option>
+              <option value="M">Mブロック</option><option value="N">Nブロック</option><option value="O">Oブロック</option><option value="P">Pブロック</option>
+            </select>
+            <select id="metaQualRank">
+              <option value="">順位未選択</option>
+            </select>
+          </div>
+        </label>
+        <label>
+          トーナメント結果（選択＋自由入力）
+          <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;">
+            <select id="metaTourSelect" onchange="syncTourResult()">
+              <option value="">-- 選択 --</option>
+              <option value="優勝">優勝</option>
+              <option value="準優勝">準優勝</option>
+              <option value="3位">3位</option>
+              <option value="4位">4位</option>
+              <option value="ベスト4">ベスト4</option>
+              <option value="ベスト8">ベスト8</option>
+              <option value="ベスト16">ベスト16</option>
+            </select>
+            <input type="text" id="metaTourInput" placeholder="自由入力可" autocomplete="off" />
+          </div>
+        </label>
       </div>
       <div class="preset-label">
         <span>候補から選択（候補外は右の欄に手入力）</span>
@@ -469,14 +500,14 @@
   <div class="modal-backdrop" id="starterModal">
     <div class="modal">
       <h2 id="starterTitle">第1試合 先発メンバー選択</h2>
-      <div class="preset-label"><span>内野（1〜18 複数選択）</span><strong id="starterInCount">0人</strong></div>
-      <div class="pick-grid-18" id="starterInPicker"></div>
+      <div class="preset-label"><span>内野（1〜20 複数選択）</span><strong id="starterInCount">0人</strong></div>
+      <div class="pick-grid-20" id="starterInPicker"></div>
       <div class="selected-numbers" id="starterInNumbers">選択中：なし</div>
-      <div class="preset-label"><span>外野（1〜18 複数選択）</span><strong id="starterOutCount">0人</strong></div>
-      <div class="pick-grid-18" id="starterOutPicker"></div>
+      <div class="preset-label"><span>外野（1〜20 複数選択）</span><strong id="starterOutCount">0人</strong></div>
+      <div class="pick-grid-20" id="starterOutPicker"></div>
       <div class="selected-numbers" id="starterOutNumbers">選択中：なし</div>
-      <div class="preset-label"><span>ジャンプボール（1〜18 から1人選択）</span><strong id="starterJbPlayerText">未選択</strong></div>
-      <div class="pick-grid-18" id="starterJbPlayerPicker"></div>
+      <div class="preset-label"><span>ジャンプボール（1〜20 から1人選択）</span><strong id="starterJbPlayerText">未選択</strong></div>
+      <div class="pick-grid-20" id="starterJbPlayerPicker"></div>
       <div class="preset-label"><span>ジャンプボール結果（1つ選択）</span><strong id="starterJbResultText">未選択</strong></div>
       <div class="pick-grid-2" id="starterJbResultPicker">
         <button type="button" class="pick-btn" data-jb-res="自軍ボール">自軍ボール（◯）</button>
@@ -538,8 +569,8 @@
           <input type="text" id="opponentNameInput" placeholder="候補外はこちらに入力" autocomplete="off" />
         </label>
       </div>
-      <div class="preset-label"><span>自軍 内野生存者（1〜18 複数選択）</span><strong id="allyCountText">0人</strong></div>
-      <div class="pick-grid-18" id="allyPicker"></div>
+      <div class="preset-label"><span>自軍 内野生存者（1〜20 複数選択）</span><strong id="allyCountText">0人</strong></div>
+      <div class="pick-grid-20" id="allyPicker"></div>
       <div class="selected-numbers" id="allyNumbersText">選択中：なし</div>
       <div class="preset-label"><span>相手 内野残数（0〜12 から1つ選択）</span><strong id="oppCountText">未選択</strong></div>
       <div class="pick-grid-13" id="oppPicker"></div>
@@ -547,14 +578,14 @@
       <!-- 引き分け時に表示：Vポイントゲーム延長ステッパー -->
       <div class="vp-box" id="vpBox" style="display:none;">
         <div class="vp-title">
-          <span id="vpTitleText">引き分け → Vポイントゲーム結果</span>
+          <span id="vpTitleText">同点（Vポイント延長がある場合のみ入力）</span>
           <button type="button" class="ctrl" style="padding:2px 8px;font-size:0.72rem;" onclick="clearVpScore()">クリア</button>
         </div>
         <div class="vp-row">
           <div class="stepper">
             <button type="button" onclick="stepVp('ally', -1)">−</button>
             <div>
-              <div class="stepper-label">自軍 VP</div>
+              <div class="stepper-label">自軍 VP後残数</div>
               <div class="stepper-val" id="vpAllyVal">-</div>
             </div>
             <button type="button" onclick="stepVp('ally', 1)">＋</button>
@@ -562,7 +593,7 @@
           <div class="stepper">
             <button type="button" onclick="stepVp('opp', -1)">−</button>
             <div>
-              <div class="stepper-label">相手 VP</div>
+              <div class="stepper-label">相手 VP後残数</div>
               <div class="stepper-val" id="vpOppVal">-</div>
             </div>
             <button type="button" onclick="stepVp('opp', 1)">＋</button>
@@ -606,13 +637,17 @@
   </div>
 
   <script>
-    var STORAGE_KEY = "dodgeball_stats_v11";
+    var STORAGE_KEY = "dodgeball_stats_v12";
+    var PLAYER_MAX = 20;
     var DEFAULT_ROSTER = {
       1: "こうた", 2: "こうせい", 3: "たいし", 4: "えいた", 5: "えいしょう", 6: "いぶき",
       7: "はるま", 8: "まなつ", 9: "むつは", 10: "にこ", 11: "えいしん", 12: "ひなた",
-      13: "ゆうと", 14: "しゅうご", 15: "ここ", 16: "れん", 17: "柏木", 18: "りっか"
+      13: "ゆうと", 14: "しゅうご", 15: "ここ", 16: "れん", 17: "柏木", 18: "りっか", 19: "なるみ", 20: ""
     };
-    var NAME_CANDIDATES = Object.keys(DEFAULT_ROSTER).map(function (k) { return DEFAULT_ROSTER[k]; });
+    var NAME_CANDIDATES = [
+      "こうた","こうせい","たいし","えいた","えいしょう","いぶき","はるま","まなつ","むつは","にこ",
+      "えいしん","ひなた","ゆうと","しゅうご","ここ","れん","柏木","りっか","なるみ"
+    ];
     var OPPONENT_CANDIDATES = [
       "名草ルーキーズ響", "高松キングファイターズ", "藤井寺避球倶楽部大和魂", "塚口", "常磐小", "板橋",
       "菅原", "松坂", "Soul West", "葛城市ドッジボールクラブ新庄", "高の原", "GOD BOYS", "西尾",
@@ -629,7 +664,7 @@
     var RADIAL_DEAD_ZONE = 30, RADIAL_RADIUS = 96;
     var TARGETS = [
       "1","2","3","4","5","6","7","8","9","10",
-      "11","12","13","14","15","16","17","18","相手内野","相手外野"
+      "11","12","13","14","15","16","17","18","19","20"
     ];
     var FLICK_ACTIONS = {
       N:"アタック成功", NE:"アシストパス", E:"スルー失敗", SE:"パスカット",
@@ -679,7 +714,11 @@
 
     var logs = [];
     var gameCount = 1;
-    var meta = { tournament: "", date: new Date().toISOString().slice(0,10), roster: Object.assign({}, DEFAULT_ROSTER) };
+    var meta = {
+      tournament: "", venue: "", date: new Date().toISOString().slice(0,10),
+      qualBlock: "", qualRank: "", tourResult: "",
+      roster: Object.assign({}, DEFAULT_ROSTER)
+    };
     var backupBeforeClear = null, pendingTarget = null;
     var selectedStarterIn = {}, selectedStarterOut = {}, selectedStarterJbPlayer = null, selectedStarterJbResult = null;
     var selectedAllyMap = {}, selectedOppCount = null;
@@ -694,7 +733,12 @@
     var radialRingEl = document.getElementById("radialRing");
     var metaModalEl = document.getElementById("metaModal");
     var metaTournamentEl = document.getElementById("metaTournament");
+    var metaVenueEl = document.getElementById("metaVenue");
     var metaDateEl = document.getElementById("metaDate");
+    var metaQualBlockEl = document.getElementById("metaQualBlock");
+    var metaQualRankEl = document.getElementById("metaQualRank");
+    var metaTourSelectEl = document.getElementById("metaTourSelect");
+    var metaTourInputEl = document.getElementById("metaTourInput");
     var rosterGridEl = document.getElementById("rosterGrid");
     var noteModalEl = document.getElementById("noteModal");
     var noteTitleEl = document.getElementById("noteTitle");
@@ -755,7 +799,7 @@
     }
     function loadState() {
       try {
-        var keys = [STORAGE_KEY, "dodgeball_stats_v10", "dodgeball_stats_v9", "dodgeball_stats_v8"];
+        var keys = [STORAGE_KEY, "dodgeball_stats_v11", "dodgeball_stats_v10", "dodgeball_stats_v9"];
         var raw = null;
         for (var i = 0; i < keys.length; i++) {
           raw = localStorage.getItem(keys[i]);
@@ -768,7 +812,11 @@
         if (parsed && parsed.meta && typeof parsed.meta === "object") {
           meta = {
             tournament: parsed.meta.tournament || "",
+            venue: parsed.meta.venue || "",
             date: parsed.meta.date || new Date().toISOString().slice(0,10),
+            qualBlock: parsed.meta.qualBlock || "",
+            qualRank: parsed.meta.qualRank || "",
+            tourResult: parsed.meta.tourResult || "",
             roster: Object.assign({}, DEFAULT_ROSTER, parsed.meta.roster || {})
           };
         }
@@ -841,12 +889,23 @@
     function recordSpecial(actionText, buttonLabel) { recordEvent("-", actionText, "ボタン:" + buttonLabel); }
     function startNewGame() { gameCount += 1; recordEvent("-", "新規試合", "第" + gameCount + "試合開始", "game"); }
 
+    function initQualRankSelect() {
+      for (var i = 1; i <= 20; i++) {
+        var opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = i + "位";
+        metaQualRankEl.appendChild(opt);
+      }
+    }
+    function syncTourResult() {
+      if (metaTourSelectEl.value) metaTourInputEl.value = metaTourSelectEl.value;
+    }
     function initRosterInputs() {
       rosterGridEl.innerHTML = "";
       var opts = ['<option value="">手入力</option>'].concat(NAME_CANDIDATES.map(function (n) {
         return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
       })).join("");
-      for (var i = 1; i <= 18; i++) {
+      for (var i = 1; i <= PLAYER_MAX; i++) {
         var wrap = document.createElement("div");
         wrap.className = "roster-item";
         wrap.innerHTML = '<div class="roster-num">#' + i + '</div><div class="roster-inputs"><select data-roster-sel="' + i + '">' + opts + '</select><input type="text" data-roster-inp="' + i + '" placeholder="名前" autocomplete="off" /></div>';
@@ -860,16 +919,22 @@
     }
     function resetRosterToDefault() {
       meta.roster = Object.assign({}, DEFAULT_ROSTER);
-      for (var i = 1; i <= 18; i++) {
+      for (var i = 1; i <= PLAYER_MAX; i++) {
         var val = DEFAULT_ROSTER[i] || "";
-        rosterGridEl.querySelector('[data-roster-sel="' + i + '"]').value = val;
+        rosterGridEl.querySelector('[data-roster-sel="' + i + '"]').value = NAME_CANDIDATES.indexOf(val) >= 0 ? val : "";
         rosterGridEl.querySelector('[data-roster-inp="' + i + '"]').value = val;
       }
     }
     function openMetaModal() {
       metaTournamentEl.value = meta.tournament || "";
+      metaVenueEl.value = meta.venue || "";
       metaDateEl.value = meta.date || new Date().toISOString().slice(0,10);
-      for (var i = 1; i <= 18; i++) {
+      metaQualBlockEl.value = meta.qualBlock || "";
+      metaQualRankEl.value = meta.qualRank || "";
+      metaTourInputEl.value = meta.tourResult || "";
+      var presets = ["優勝","準優勝","3位","4位","ベスト4","ベスト8","ベスト16"];
+      metaTourSelectEl.value = presets.indexOf(meta.tourResult || "") >= 0 ? meta.tourResult : "";
+      for (var i = 1; i <= PLAYER_MAX; i++) {
         var val = meta.roster[i] || "";
         var sel = rosterGridEl.querySelector('[data-roster-sel="' + i + '"]');
         var inp = rosterGridEl.querySelector('[data-roster-inp="' + i + '"]');
@@ -881,9 +946,13 @@
     function closeMetaModal(save) {
       if (save) {
         meta.tournament = metaTournamentEl.value.trim();
+        meta.venue = metaVenueEl.value.trim();
         meta.date = metaDateEl.value;
+        meta.qualBlock = metaQualBlockEl.value;
+        meta.qualRank = metaQualRankEl.value;
+        meta.tourResult = metaTourInputEl.value.trim() || metaTourSelectEl.value;
         var nextRoster = {};
-        for (var i = 1; i <= 18; i++) {
+        for (var i = 1; i <= PLAYER_MAX; i++) {
           var v = rosterGridEl.querySelector('[data-roster-inp="' + i + '"]').value.trim();
           if (v) nextRoster[i] = v;
         }
@@ -897,7 +966,7 @@
       for (var i = 0; i < btns.length; i++) {
         var btn = btns[i], t = btn.dataset.target, subEl = btn.querySelector(".sub");
         if (!subEl) continue;
-        subEl.textContent = (/^\d+$/.test(t) && meta.roster[t]) ? meta.roster[t] : "tap / 8-flick";
+        subEl.textContent = meta.roster[t] ? meta.roster[t] : "tap / 8-flick";
       }
     }
 
@@ -941,7 +1010,7 @@
 
     function createStarterPickers() {
       starterInPickerEl.innerHTML = ""; starterOutPickerEl.innerHTML = ""; starterJbPlayerPickerEl.innerHTML = "";
-      for (var i = 1; i <= 18; i++) {
+      for (var i = 1; i <= PLAYER_MAX; i++) {
         (function (num) {
           var bIn = document.createElement("button");
           bIn.type = "button"; bIn.className = "pick-btn"; bIn.dataset.num = String(num); bIn.textContent = String(num);
@@ -1012,7 +1081,7 @@
 
     function createResultPickers() {
       allyPickerEl.innerHTML = "";
-      for (var i = 1; i <= 18; i++) {
+      for (var i = 1; i <= PLAYER_MAX; i++) {
         (function (num) {
           var b = document.createElement("button"); b.type = "button"; b.className = "pick-btn"; b.dataset.num = String(num); b.textContent = String(num);
           b.addEventListener("click", function () { selectedAllyMap[num] = !selectedAllyMap[num]; updateResultPickerUI(); });
@@ -1033,10 +1102,10 @@
       var baseDefault = selectedOppCount !== null ? selectedOppCount : s.length;
       if (side === "ally") {
         var baseA = vpAlly === null ? baseDefault : vpAlly;
-        vpAlly = Math.max(0, Math.min(18, baseA + delta));
+        vpAlly = Math.max(0, Math.min(PLAYER_MAX, baseA + delta));
       } else {
         var baseO = vpOpp === null ? baseDefault : vpOpp;
-        vpOpp = Math.max(0, Math.min(18, baseO + delta));
+        vpOpp = Math.max(0, Math.min(PLAYER_MAX, baseO + delta));
       }
       updateResultPickerUI();
     }
@@ -1045,7 +1114,8 @@
       if (oppCount === null) return null;
       if (allyCount > oppCount) return { outcome: "勝", text: allyCount + "-" + oppCount + "勝" };
       if (allyCount < oppCount) return { outcome: "負", text: allyCount + "-" + oppCount + "負" };
-      if (vAlly !== null && vOpp !== null) {
+      var hasVpChange = (vAlly !== null && vOpp !== null) && (vAlly !== allyCount || vOpp !== oppCount);
+      if (hasVpChange) {
         if (vAlly > vOpp) return { outcome: "勝", text: "(" + vAlly + ")" + allyCount + "-" + oppCount + "(" + vOpp + ")勝" };
         if (vAlly < vOpp) return { outcome: "負", text: "(" + vAlly + ")" + allyCount + "-" + oppCount + "(" + vOpp + ")負" };
         return { outcome: "分", text: "(" + vAlly + ")" + allyCount + "-" + oppCount + "(" + vOpp + ")分" };
@@ -1067,7 +1137,7 @@
       if (isDraw) {
         if (vpAlly === null) vpAlly = s.length;
         if (vpOpp === null) vpOpp = selectedOppCount;
-        vpTitleTextEl.textContent = "引き分け（" + s.length + "-" + selectedOppCount + "）→ Vポイントゲーム入力";
+        vpTitleTextEl.textContent = "同点（" + s.length + "-" + selectedOppCount + "）→ VP延長がある場合のみ増減";
       }
       vpAllyValEl.textContent = vpAlly === null ? "-" : String(vpAlly);
       vpOppValEl.textContent = vpOpp === null ? "-" : String(vpOpp);
@@ -1135,10 +1205,9 @@
     function createGrid() {
       gridEl.innerHTML = "";
       TARGETS.forEach(function (target) {
-        var isOpp = target.indexOf("相手") === 0;
         var btn = document.createElement("button");
-        btn.type = "button"; btn.dataset.target = target; btn.className = "btn" + (isOpp ? " opponent" : "");
-        var sub = (/^\d+$/.test(target) && meta.roster[target]) ? meta.roster[target] : "tap / 8-flick";
+        btn.type = "button"; btn.dataset.target = target; btn.className = "btn";
+        var sub = meta.roster[target] ? meta.roster[target] : "tap / 8-flick";
         btn.innerHTML = "<span>" + target + '</span><span class="sub">' + escapeHtml(sub) + "</span>";
         var st = { pointerId: null, startX: 0, startY: 0, longPressTimer: null, longPressed: false, swiped: false, radialActive: false, radialCenterX: 0, radialCenterY: 0, radialDir: null, tapCount: 0, tapTimer: null };
         buttonStates[target] = st;
@@ -1220,7 +1289,7 @@
         if (!m || !m[1]) return;
         m[1].split(",").forEach(function (tok) {
           var n = Number(tok.replace("#", "").trim());
-          if (n >= 1 && n <= 18) nums[n] = true;
+          if (n >= 1 && n <= PLAYER_MAX) nums[n] = true;
         });
       });
       return mapKeysSorted(nums);
@@ -1228,27 +1297,36 @@
 
     function openReportModal() {
       var counts = {}, starters = {}, survCnt = {};
-      for (var i = 1; i <= 18; i++) { counts[i] = {}; starters[i] = 0; survCnt[i] = 0; }
-      var gameJb = {}, gameResults = [], oppStats = {};
+      for (var i = 1; i <= PLAYER_MAX; i++) { counts[i] = {}; starters[i] = 0; survCnt[i] = 0; }
+      var gameJb = {}, gameOutNums = {}, gameResults = [], oppStats = {};
       var wins = 0, losses = 0, draws = 0;
 
       logs.forEach(function (r) {
         var t = String(r.target);
-        if (/^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= 18) {
+        if (/^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= PLAYER_MAX) {
           var n = Number(t);
           counts[n][r.action] = (counts[n][r.action] || 0) + 1;
         }
         if (r.rowType === "starter") {
           var starterNums = {};
+          var outList = [];
           if (r.extra) {
             gameJb[r.game] = r.extra.jbShort || formatShortJb(r.extra.jbPlayer, r.extra.jbResult);
-            (r.extra.inList || []).forEach(function (num) { if (num >= 1 && num <= 18) starterNums[num] = true; });
-            (r.extra.outList || []).forEach(function (num) { if (num >= 1 && num <= 18) starterNums[num] = true; });
+            (r.extra.inList || []).forEach(function (num) { if (num >= 1 && num <= PLAYER_MAX) starterNums[num] = true; });
+            (r.extra.outList || []).forEach(function (num) { if (num >= 1 && num <= PLAYER_MAX) { starterNums[num] = true; outList.push(num); } });
           } else {
             extractStarterNumsFromNote(r.note).forEach(function (num) { starterNums[num] = true; });
             var mJb = String(r.note).match(/JB:([^\s/]+)/);
             if (mJb) gameJb[r.game] = mJb[1].replace("#", "").replace("(自軍ボール)", "◯").replace("(相手ボール)", "×");
+            var mOut = String(r.note).match(/外野\d+人\(([^)]*)\)/);
+            if (mOut && mOut[1]) {
+              mOut[1].split(",").forEach(function (tok) {
+                var num = Number(tok.replace("#", "").trim());
+                if (num >= 1 && num <= PLAYER_MAX) outList.push(num);
+              });
+            }
           }
+          gameOutNums[r.game] = outList.length ? outList.join(",") : "-";
           mapKeysSorted(starterNums).forEach(function (num) { starters[num] = (starters[num] || 0) + 1; });
         }
         if (r.rowType === "result") {
@@ -1264,14 +1342,17 @@
           if (mList && mList[1]) {
             mList[1].split(",").forEach(function (tok) {
               var num = Number(tok.replace("#", "").trim());
-              if (num >= 1 && num <= 18) survCnt[num] = (survCnt[num] || 0) + 1;
+              if (num >= 1 && num <= PLAYER_MAX) survCnt[num] = (survCnt[num] || 0) + 1;
             });
           }
           if (outcome === "勝") wins++; else if (outcome === "負") losses++; else if (outcome === "分") draws++;
           var baseOpp = opp.replace(/[①-⑳0-9]+$/, "").trim() || "不明";
           if (!oppStats[baseOpp]) oppStats[baseOpp] = { w: 0, l: 0, d: 0 };
           if (outcome === "勝") oppStats[baseOpp].w++; else if (outcome === "負") oppStats[baseOpp].l++; else if (outcome === "分") oppStats[baseOpp].d++;
-          gameResults.push({ game: r.game, opp: opp || "-", stageLabel: stageLabel, scoreText: scoreText, outcome: outcome, jb: gameJb[r.game] || "-", memo: memo });
+          gameResults.push({
+            game: r.game, opp: opp || "-", stageLabel: stageLabel, scoreText: scoreText,
+            outcome: outcome, jb: gameJb[r.game] || "-", outNums: gameOutNums[r.game] || "-", memo: memo
+          });
         }
       });
 
@@ -1281,7 +1362,7 @@
       var totStarter = 0, totSurv = 0;
 
       var rowsHtml = [];
-      for (var p = 1; p <= 18; p++) {
+      for (var p = 1; p <= PLAYER_MAX; p++) {
         var cm = counts[p];
         var aOk = cm["アタック成功"] || 0, aNg = cm["アタック失敗"] || 0;
         var thr = cm["スルー"] || 0, aPass = cm["アシストパス"] || 0;
@@ -1346,10 +1427,10 @@
 
       var mid = Math.ceil(gameResults.length / 2);
       var mkRes = function (arr) {
-        return arr.length ? '<table class="res-table"><thead><tr><th>試合</th><th>対戦相手</th><th>区分</th><th>結果</th><th>JB</th></tr></thead><tbody>' +
+        return arr.length ? '<table class="res-table"><thead><tr><th>試合</th><th>対戦相手</th><th>区分</th><th>結果</th><th>JB</th><th>外野</th></tr></thead><tbody>' +
           arr.map(function (g) {
             var cls = g.outcome === "勝" ? "win-row" : (g.outcome === "負" ? "lose-row" : "");
-            return '<tr class="' + cls + '"><td>' + g.game + '</td><td style="text-align:left;">' + escapeHtml(g.opp) + '</td><td>' + escapeHtml(g.stageLabel || "-") + '</td><td class="res-cell">' + escapeHtml(g.scoreText) + '</td><td>' + escapeHtml(g.jb) + "</td></tr>";
+            return '<tr class="' + cls + '"><td>' + g.game + '</td><td style="text-align:left;">' + escapeHtml(g.opp) + '</td><td>' + escapeHtml(g.stageLabel || "-") + '</td><td class="res-cell">' + escapeHtml(g.scoreText) + '</td><td>' + escapeHtml(g.jb) + '</td><td>' + escapeHtml(g.outNums) + "</td></tr>";
           }).join("") + "</tbody></table>" : "";
       };
 
@@ -1358,16 +1439,24 @@
         return '<tr><td style="text-align:left;">対 ' + escapeHtml(name) + "</td><td>" + s.w + "勝" + s.l + "敗" + s.d + "分</td></tr>";
       }).join("") || '<tr><td colspan="2">結果未入力</td></tr>';
 
-      var title = meta.tournament || "ドッジボール スタッツスコア表";
+      var baseTitle = (meta.tournament || "ドッジボール スタッツ") + "スコア表";
+      var datePart = meta.date ? " " + meta.date : "";
+      var venuePart = meta.venue ? " in" + meta.venue : "";
+      var qualText = (meta.qualBlock || meta.qualRank) ? ("予選：" + (meta.qualBlock ? meta.qualBlock + "ブロック" : "") + (meta.qualRank ? meta.qualRank + "位" : "")) : "";
+      var tourText = meta.tourResult ? ("トーナメント：" + meta.tourResult) : "";
+      var subParts = [qualText, tourText].filter(Boolean);
       var summary = gameResults.length ? gameResults.length + "戦 " + wins + "勝 " + losses + "敗 " + draws + "分" : "試合結果なし";
 
       reportSheetEl.innerHTML =
         '<div class="report-header">' +
-          '<div class="report-title">' + escapeHtml(title) + (meta.date ? ' <span style="font-size:0.76rem;color:#475569;">(' + escapeHtml(meta.date) + ")</span>" : "") + "</div>" +
+          '<div>' +
+            '<span class="report-title">' + escapeHtml(baseTitle + datePart + venuePart) + "</span>" +
+            (subParts.length ? ' <span class="report-submeta">（' + escapeHtml(subParts.join(" / ")) + "）</span>" : "") +
+          "</div>" +
           '<div class="report-summary">' + escapeHtml(summary) + "</div>" +
         "</div>" +
         '<table class="report-table">' + colGroupHtml +
-          '<thead><tr class="group-head"><th colspan="2">選手</th><th colspan="5">オフェンス(O)</th><th colspan="12">O・Dミス / ファウル</th><th colspan="8">ディフェンス(D) / 指標</th><th class="contrib-sep">貢献</th></tr>' +
+          '<thead><tr class="group-head"><th colspan="2">選手</th><th colspan="5">オフェンス(O)</th><th colspan="12">O・Dミス / ファウル</th><th colspan="8">ディフェンス(D)</th><th class="contrib-sep">貢献</th></tr>' +
           "<tr><th>#</th><th>名前</th>" + theadHtml + "</tr></thead>" +
           "<tbody>" + rowsHtml.join("") + '<tr class="total-row"><td colspan="2">合計</td>' + totalTds + "</tr></tbody>" +
         "</table>" +
@@ -1380,9 +1469,9 @@
     function closeReportModal() { reportModalEl.classList.remove("open"); }
 
     function classifyRow(row) {
-      var t = String(row.target), isNum = /^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= 18;
+      var t = String(row.target), isNum = /^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= PLAYER_MAX;
       var division = "システム";
-      if (isNum) division = "自軍"; else if (t.indexOf("相手") === 0) division = "相手"; else if (row.rowType === "game" || row.rowType === "result" || row.rowType === "starter") division = "試合";
+      if (isNum) division = "自軍"; else if (row.rowType === "game" || row.rowType === "result" || row.rowType === "starter") division = "試合";
       return { number: isNum ? t : "", division: division };
     }
     function buildCsvString() {
@@ -1402,16 +1491,13 @@
     function closeCsvModal() { csvModalEl.classList.remove("open"); }
     function copyCsvText() {
       var text = csvTextareaEl.value; if (!text) return;
-      var copied = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
           copyCsvBtnEl.textContent = "コピー済み"; showToast("CSVをコピーしました"); vibrate(15);
-        }, function () {
-          fallbackCopy(text);
-        });
+        }, function () { fallbackCopy(); });
         return;
       }
-      fallbackCopy(text);
+      fallbackCopy();
     }
     function fallbackCopy() {
       var copied = false;
@@ -1421,6 +1507,7 @@
     }
 
     initRadialMenu();
+    initQualRankSelect();
     initRosterInputs();
     initOpponentSelect();
     createStarterPickers();
