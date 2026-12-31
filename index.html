@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ドッジボール スタッツ記録（20人対応・VP判定改善・PDF拡張版）</title>
+  <title>ドッジボール スタッツ記録（訂正復帰・PDF省幅版）</title>
   <script>
     window.addEventListener("error", function (e) {
       var el = document.getElementById("toast");
@@ -19,7 +19,6 @@
       --bg: #0f172a;
       --panel: #1e293b;
       --card: #334155;
-      --card-opp: #2b3a55;
       --card-active: #475569;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -94,44 +93,12 @@
       min-height: 0;
       transition: transform 0.06s ease, background 0.1s ease, border-color 0.1s ease;
     }
-    .btn.pressing {
-      transform: scale(0.96);
-      background: var(--card-active);
-      border-color: var(--accent);
-    }
-    .btn.tap-armed {
-      border-color: var(--tap-flash);
-      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.55);
-    }
-    .btn .sub {
-      font-size: 0.62rem;
-      font-weight: 500;
-      color: var(--muted);
-      margin-top: 1px;
-      max-width: 95%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .btn.pressing { transform: scale(0.96); background: var(--card-active); border-color: var(--accent); }
+    .btn.tap-armed { border-color: var(--tap-flash); box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.55); }
+    .btn .sub { font-size: 0.62rem; font-weight: 500; color: var(--muted); margin-top: 1px; max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .toolbar {
-      flex: 0 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-    button.ctrl {
-      padding: 10px 4px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      background: var(--panel);
-      color: var(--text);
-      white-space: nowrap;
-      touch-action: manipulation;
-    }
+    .toolbar { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    button.ctrl { padding: 10px 4px; border: none; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; background: var(--panel); color: var(--text); white-space: nowrap; touch-action: manipulation; }
     button.ctrl.meta { background: var(--meta); color: #eef2ff; }
     button.ctrl.starter { background: var(--starter); color: #eff6ff; }
     button.ctrl.warn { background: #78350f; color: #fde68a; }
@@ -141,215 +108,87 @@
     button.ctrl.danger { background: #7f1d1d; color: #fecaca; }
     button.ctrl.game { background: #581c87; color: #f3e8ff; }
 
-    .right-pane {
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      height: 100%;
-      min-height: 0;
-    }
-    .right-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding-bottom: 6px;
-      flex: 0 0 auto;
-    }
+    .right-pane { background: var(--panel); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; }
+    .right-header { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px; flex: 0 0 auto; }
     .right-header h1 { font-size: 0.92rem; margin: 0; }
     .badge { font-size: 0.74rem; color: var(--accent); font-weight: 700; white-space: nowrap; }
-
-    .legend {
-      flex: 0 0 auto;
-      font-size: 0.65rem;
-      color: var(--muted);
-      background: rgba(15, 23, 42, 0.55);
-      padding: 7px 8px;
-      border-radius: 8px;
-      line-height: 1.45;
-    }
-    .toast {
-      flex: 0 0 auto;
-      padding: 7px 9px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.85);
-      border-left: 4px solid var(--accent);
-      font-size: 0.76rem;
-      min-height: 34px;
-      display: flex;
-      align-items: center;
-      word-break: break-all;
-    }
-
-    .log-wrap {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.45);
-    }
+    .legend { flex: 0 0 auto; font-size: 0.65rem; color: var(--muted); background: rgba(15, 23, 42, 0.55); padding: 7px 8px; border-radius: 8px; line-height: 1.45; }
+    .toast { flex: 0 0 auto; padding: 7px 9px; border-radius: 8px; background: rgba(15, 23, 42, 0.85); border-left: 4px solid var(--accent); font-size: 0.76rem; min-height: 34px; display: flex; align-items: center; word-break: break-all; }
+    .log-wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-radius: 8px; background: rgba(15, 23, 42, 0.45); }
     table.log-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
-    table.log-table th, table.log-table td {
-      padding: 5px 5px;
-      border-bottom: 1px solid rgba(255,255,255,0.07);
-      text-align: left;
-    }
-    table.log-table th {
-      color: var(--muted);
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-      background: var(--panel);
-      z-index: 1;
-    }
+    table.log-table th, table.log-table td { padding: 5px 5px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+    table.log-table th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); z-index: 1; }
     tr.game-divider td { background: rgba(168, 85, 247, 0.28); color: #f3e8ff; font-weight: 700; text-align: center; }
     tr.result-row td { background: rgba(13, 148, 136, 0.28); color: #ccfbf1; font-weight: 600; }
     tr.starter-row td { background: rgba(37, 99, 235, 0.28); color: #dbeafe; font-weight: 600; }
 
-    /* 8方向放射状メニュー */
     .radial-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 80; display: none; }
     .radial-overlay.open { display: block; }
-    .radial-ring {
-      position: fixed;
-      width: 240px; height: 240px; margin-left: -120px; margin-top: -120px;
-      border-radius: 50%;
-      background: rgba(15, 23, 42, 0.72);
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-      pointer-events: none;
-    }
-    .radial-center {
-      position: absolute; left: 50%; top: 50%; width: 68px; height: 68px;
-      margin-left: -34px; margin-top: -34px; border-radius: 50%;
-      background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(255, 255, 255, 0.2);
-      color: var(--muted); font-size: 0.68rem; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2;
-    }
-    .radial-item {
-      position: absolute; left: 50%; top: 50%; min-width: 82px; padding: 5px 6px;
-      border-radius: 10px; background: rgba(51, 65, 85, 0.94); border: 1px solid rgba(255, 255, 255, 0.22);
-      color: var(--text); font-size: 0.66rem; font-weight: 700; text-align: center; line-height: 1.15;
-      transform: translate(-50%, -50%);
-    }
-    .radial-item.active {
-      background: var(--accent); border-color: #e0f2fe; color: #0f172a;
-      transform: translate(-50%, -50%) scale(1.12);
-    }
+    .radial-ring { position: fixed; width: 240px; height: 240px; margin-left: -120px; margin-top: -120px; border-radius: 50%; background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(56, 189, 248, 0.45); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55); pointer-events: none; }
+    .radial-center { position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin-left: -34px; margin-top: -34px; border-radius: 50%; background: rgba(30, 41, 59, 0.92); border: 1px solid rgba(255, 255, 255, 0.2); color: var(--muted); font-size: 0.68rem; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+    .radial-item { position: absolute; left: 50%; top: 50%; min-width: 82px; padding: 5px 6px; border-radius: 10px; background: rgba(51, 65, 85, 0.94); border: 1px solid rgba(255, 255, 255, 0.22); color: var(--text); font-size: 0.66rem; font-weight: 700; text-align: center; line-height: 1.15; transform: translate(-50%, -50%); }
+    .radial-item.active { background: var(--accent); border-color: #e0f2fe; color: #0f172a; transform: translate(-50%, -50%) scale(1.12); }
 
-    /* モーダル */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 50;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none; align-items: center; justify-content: center; padding: 10px; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--panel); border-radius: 14px; padding: 16px;
-      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .modal.wide { max-width: 1160px; }
-    .modal h2 { margin: 0; font-size: 1rem; }
+    .modal { background: var(--panel); border-radius: 14px; padding: 14px; width: 100%; max-width: 780px; max-height: 94vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    .modal.wide { max-width: 980px; }
+    .modal h2 { margin: 0; font-size: 0.96rem; }
     .modal label { font-size: 0.78rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; }
-    .modal input, .modal select, .modal textarea {
-      width: 100%; padding: 7px 9px; border-radius: 8px;
-      border: 1px solid #475569; background: var(--bg); color: var(--text);
-      font-size: 0.85rem; -webkit-user-select: text; user-select: text;
-    }
-    .modal textarea {
-      min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem; line-height: 1.4; resize: vertical;
-    }
+    .modal input, .modal select, .modal textarea { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid #475569; background: var(--bg); color: var(--text); font-size: 0.85rem; -webkit-user-select: text; user-select: text; }
+    .modal textarea { min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; line-height: 1.4; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row-3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; }
     .roster-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 8px; }
     .roster-item { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 4px; }
-    .roster-num {
-      font-weight: 800; font-size: 0.74rem; color: var(--accent);
-      text-align: center; background: rgba(15, 23, 42, 0.7); border-radius: 6px; padding: 6px 0;
-    }
+    .roster-num { font-weight: 800; font-size: 0.74rem; color: var(--accent); text-align: center; background: rgba(15, 23, 42, 0.7); border-radius: 6px; padding: 6px 0; }
     .roster-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
     .roster-inputs select, .roster-inputs input { padding: 4px 5px; font-size: 0.72rem; }
     .preset-label { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .preset-label strong { color: var(--text); font-size: 0.84rem; }
-    .auto-score-box {
-      padding: 8px 12px; border-radius: 8px;
-      background: rgba(13, 148, 136, 0.2); border: 1px solid rgba(94, 234, 212, 0.45);
-      color: #ccfbf1; font-weight: 800; font-size: 0.92rem; text-align: center;
-    }
+    .auto-score-box { padding: 8px 12px; border-radius: 8px; background: rgba(13, 148, 136, 0.2); border: 1px solid rgba(94, 234, 212, 0.45); color: #ccfbf1; font-weight: 800; font-size: 0.92rem; text-align: center; }
 
-    /* Vポイント延長ステッパー */
-    .vp-box {
-      border: 1px solid rgba(251, 191, 36, 0.65);
-      background: rgba(120, 53, 15, 0.32);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .vp-title {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: #fde68a;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .vp-box { border: 1px solid rgba(251, 191, 36, 0.65); background: rgba(120, 53, 15, 0.32); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .vp-title { font-size: 0.82rem; font-weight: 800; color: #fde68a; display: flex; justify-content: space-between; align-items: center; }
     .vp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stepper {
-      display: grid;
-      grid-template-columns: 44px 1fr 44px;
-      align-items: center;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.75);
-      border-radius: 8px;
-      padding: 4px;
-    }
+    .stepper { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; background: rgba(15, 23, 42, 0.75); border-radius: 8px; padding: 4px; }
     .stepper-label { font-size: 0.72rem; color: var(--muted); text-align: center; }
     .stepper-val { font-size: 1.08rem; font-weight: 800; text-align: center; color: #fff; }
-    .stepper button {
-      height: 36px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22);
-      background: var(--card); color: #fff; font-size: 1.15rem; font-weight: 800; cursor: pointer;
-    }
-    .stepper button:active { background: var(--accent); color: #0f172a; }
+    .stepper button { height: 36px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.22); background: var(--card); color: #fff; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
 
     .pick-grid-20 { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
     .pick-grid-13 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
     .pick-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .pick-btn {
-      padding: 7px 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
-      background: var(--card); color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer;
-    }
+    .pick-btn { padding: 7px 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16); background: var(--card); color: var(--text); font-weight: 700; font-size: 0.84rem; cursor: pointer; }
     .pick-btn.selected-ally { background: #0284c7; border-color: #7dd3fc; color: #fff; }
     .pick-btn.selected-out { background: #d97706; border-color: #fcd34d; color: #fff; }
     .pick-btn.selected-opp { background: #0d9488; border-color: #5eead4; color: #fff; }
     .pick-btn.selected-jb { background: #7c3aed; border-color: #c4b5fd; color: #fff; }
     .selected-numbers { font-size: 0.74rem; color: var(--muted); min-height: 18px; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; flex-wrap: wrap; }
 
-    /* PDFレポート */
+    /* スマホ・iPad向けに横幅を詰めたレポート */
     .report-sheet {
       background: #ffffff; color: #111827; border-radius: 8px;
-      padding: 7px 9px; display: flex; flex-direction: column; gap: 5px;
+      padding: 5px 6px; display: flex; flex-direction: column; gap: 4px;
       -webkit-user-select: text; user-select: text;
+      width: 100%; overflow-x: auto;
     }
-    .report-header {
-      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
-      border-bottom: 2px solid #0f172a; padding-bottom: 3px; gap: 8px;
+    .report-hint {
+      font-size: 0.7rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.75);
+      padding: 5px 8px; border-radius: 6px; line-height: 1.35;
     }
-    .report-title { font-size: 0.9rem; font-weight: 800; color: #0f172a; }
-    .report-submeta { font-size: 0.72rem; font-weight: 700; color: #334155; }
-    .report-summary { font-size: 0.74rem; font-weight: 700; color: #0f766e; white-space: nowrap; }
+    .report-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 1.5px solid #0f172a; padding-bottom: 2px; gap: 6px; }
+    .report-title { font-size: 0.78rem; font-weight: 800; color: #0f172a; }
+    .report-submeta { font-size: 0.62rem; font-weight: 700; color: #334155; }
+    .report-summary { font-size: 0.64rem; font-weight: 700; color: #0f766e; white-space: nowrap; }
+
     table.report-table {
-      width: 100%; table-layout: fixed; border-collapse: collapse;
-      font-size: 0.52rem; line-height: 1.12; color: #111827;
+      width: 100%; min-width: 640px; table-layout: fixed; border-collapse: collapse;
+      font-size: 0.44rem; line-height: 1.05; color: #111827;
     }
     table.report-table th, table.report-table td {
-      border: 1px solid #64748b; padding: 1.2px 1px; text-align: center;
+      border: 1px solid #64748b; padding: 0.8px 0; text-align: center;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     table.report-table th { background: #e2e8f0; font-weight: 700; color: #0f172a; }
@@ -358,31 +197,30 @@
     table.report-table tbody tr:nth-child(odd) td.col-foul { background: #fdf2f8 !important; }
     table.report-table tbody tr:nth-child(odd) td:not(.col-rate):not(.col-foul) { background: #fdf2f8; }
     table.report-table tbody tr:nth-child(even) td:not(.col-rate):not(.col-foul) { background: #ffffff; }
-    table.report-table th.contrib-sep, table.report-table td.contrib-sep {
-      border-left: 2.5px solid #0f172a !important;
-    }
-    table.report-table tr.total-row td { background: #dbeafe !important; font-weight: 800; border-top: 2px solid #0f172a; }
-    table.report-table tr.group-head th { background: #cbd5e1; font-size: 0.54rem; }
-    table.report-table td.name-col { text-align: left; padding-left: 2px; font-weight: 600; }
+    table.report-table th.contrib-sep, table.report-table td.contrib-sep { border-left: 2px solid #0f172a !important; }
+    table.report-table tr.total-row td { background: #dbeafe !important; font-weight: 800; border-top: 1.5px solid #0f172a; }
+    table.report-table tr.group-head th { background: #cbd5e1; font-size: 0.45rem; }
+    table.report-table td.name-col { text-align: left; padding-left: 1.5px; font-weight: 600; }
 
-    .report-bottom-grid { display: grid; grid-template-columns: 2.5fr 1fr; gap: 6px; align-items: start; }
-    .report-results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
-    table.res-table { width: 100%; border-collapse: collapse; font-size: 0.54rem; line-height: 1.18; color: #111827; }
-    table.res-table th, table.res-table td { border: 1px solid #64748b; padding: 1.4px 3px; text-align: center; white-space: nowrap; }
+    .report-bottom-grid { display: grid; grid-template-columns: 2.5fr 1fr; gap: 5px; align-items: start; min-width: 640px; }
+    .report-results-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+    table.res-table { width: 100%; border-collapse: collapse; font-size: 0.46rem; line-height: 1.12; color: #111827; }
+    table.res-table th, table.res-table td { border: 1px solid #64748b; padding: 1px 2px; text-align: center; white-space: nowrap; }
     table.res-table th { background: #e2e8f0; font-weight: 700; }
     table.res-table tbody tr:nth-child(odd) td { background: #fdf2f8; }
     table.res-table tr.win-row td.res-cell { color: #0f766e; font-weight: 800; }
     table.res-table tr.lose-row td.res-cell { color: #b91c1c; font-weight: 800; }
 
-    @page { size: A4 landscape; margin: 5mm; }
+    @page { size: A4 landscape; margin: 4mm; }
     @media print {
       html, body { width: auto; height: auto; overflow: visible; background: #ffffff !important; }
       .app, .radial-overlay, #noteModal, #metaModal, #starterModal, #resultModal, #csvModal, .no-print { display: none !important; }
       #reportModal { display: block !important; position: static !important; background: none !important; padding: 0 !important; }
       #reportModal .modal { max-width: none !important; max-height: none !important; overflow: visible !important; padding: 0 !important; border-radius: 0 !important; background: #ffffff !important; }
-      .report-sheet { padding: 0 !important; border-radius: 0 !important; page-break-inside: avoid; }
-      table.report-table { font-size: 5.5pt; }
-      table.res-table { font-size: 5.9pt; }
+      .report-sheet { padding: 0 !important; border-radius: 0 !important; page-break-inside: avoid; overflow: visible !important; }
+      table.report-table { min-width: 0; font-size: 5.2pt; }
+      .report-bottom-grid { min-width: 0; }
+      table.res-table { font-size: 5.6pt; }
     }
   </style>
 </head>
@@ -450,9 +288,7 @@
               <option value="I">Iブロック</option><option value="J">Jブロック</option><option value="K">Kブロック</option><option value="L">Lブロック</option>
               <option value="M">Mブロック</option><option value="N">Nブロック</option><option value="O">Oブロック</option><option value="P">Pブロック</option>
             </select>
-            <select id="metaQualRank">
-              <option value="">順位未選択</option>
-            </select>
+            <select id="metaQualRank"><option value="">順位未選択</option></select>
           </div>
         </label>
         <label>
@@ -460,13 +296,8 @@
           <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6px;">
             <select id="metaTourSelect" onchange="syncTourResult()">
               <option value="">-- 選択 --</option>
-              <option value="優勝">優勝</option>
-              <option value="準優勝">準優勝</option>
-              <option value="3位">3位</option>
-              <option value="4位">4位</option>
-              <option value="ベスト4">ベスト4</option>
-              <option value="ベスト8">ベスト8</option>
-              <option value="ベスト16">ベスト16</option>
+              <option value="優勝">優勝</option><option value="準優勝">準優勝</option><option value="3位">3位</option>
+              <option value="4位">4位</option><option value="ベスト4">ベスト4</option><option value="ベスト8">ベスト8</option><option value="ベスト16">ベスト16</option>
             </select>
             <input type="text" id="metaTourInput" placeholder="自由入力可" autocomplete="off" />
           </div>
@@ -544,13 +375,8 @@
           回戦・ラウンド
           <select id="roundSelect" onchange="updateStageUI()">
             <option value="">-- 選択 --</option>
-            <option value="1回戦">1回戦</option>
-            <option value="2回戦">2回戦</option>
-            <option value="3回戦">3回戦</option>
-            <option value="準々決勝">準々決勝</option>
-            <option value="準決勝">準決勝</option>
-            <option value="3位決定戦">3位決定戦</option>
-            <option value="決勝">決勝</option>
+            <option value="1回戦">1回戦</option><option value="2回戦">2回戦</option><option value="3回戦">3回戦</option>
+            <option value="準々決勝">準々決勝</option><option value="準決勝">準決勝</option><option value="3位決定戦">3位決定戦</option><option value="決勝">決勝</option>
           </select>
         </label>
       </div>
@@ -559,15 +385,10 @@
           セット
           <select id="setSelect">
             <option value="">-- 選択 --</option>
-            <option value="1set">1set</option>
-            <option value="2set">2set</option>
-            <option value="3set">3set</option>
+            <option value="1set">1set</option><option value="2set">2set</option><option value="3set">3set</option>
           </select>
         </label>
-        <label>
-          相手チーム名
-          <input type="text" id="opponentNameInput" placeholder="候補外はこちらに入力" autocomplete="off" />
-        </label>
+        <label>相手チーム名<input type="text" id="opponentNameInput" placeholder="候補外はこちらに入力" autocomplete="off" /></label>
       </div>
       <div class="preset-label"><span>自軍 内野生存者（1〜20 複数選択）</span><strong id="allyCountText">0人</strong></div>
       <div class="pick-grid-20" id="allyPicker"></div>
@@ -575,7 +396,6 @@
       <div class="preset-label"><span>相手 内野残数（0〜12 から1つ選択）</span><strong id="oppCountText">未選択</strong></div>
       <div class="pick-grid-13" id="oppPicker"></div>
 
-      <!-- 引き分け時に表示：Vポイントゲーム延長ステッパー -->
       <div class="vp-box" id="vpBox" style="display:none;">
         <div class="vp-title">
           <span id="vpTitleText">同点（Vポイント延長がある場合のみ入力）</span>
@@ -584,18 +404,12 @@
         <div class="vp-row">
           <div class="stepper">
             <button type="button" onclick="stepVp('ally', -1)">−</button>
-            <div>
-              <div class="stepper-label">自軍 VP後残数</div>
-              <div class="stepper-val" id="vpAllyVal">-</div>
-            </div>
+            <div><div class="stepper-label">自軍 VP後残数</div><div class="stepper-val" id="vpAllyVal">-</div></div>
             <button type="button" onclick="stepVp('ally', 1)">＋</button>
           </div>
           <div class="stepper">
             <button type="button" onclick="stepVp('opp', -1)">−</button>
-            <div>
-              <div class="stepper-label">相手 VP後残数</div>
-              <div class="stepper-val" id="vpOppVal">-</div>
-            </div>
+            <div><div class="stepper-label">相手 VP後残数</div><div class="stepper-val" id="vpOppVal">-</div></div>
             <button type="button" onclick="stepVp('opp', 1)">＋</button>
           </div>
         </div>
@@ -614,11 +428,14 @@
   <div class="modal-backdrop" id="reportModal">
     <div class="modal wide">
       <div class="modal-actions no-print" style="justify-content: space-between; margin: 0;">
-        <h2 style="margin: 0;">PDF共有レポート（A4横1枚）</h2>
+        <h2 style="margin: 0;">PDF共有レポート（コンパクト表示）</h2>
         <div style="display:flex; gap:8px;">
           <button class="ctrl" type="button" onclick="closeReportModal()">閉じる</button>
-          <button class="ctrl pdf" type="button" onclick="window.print()">印刷 / PDF保存</button>
+          <button class="ctrl pdf" type="button" onclick="triggerPdfSave()">印刷 / PDF保存</button>
         </div>
+      </div>
+      <div class="report-hint no-print">
+        ※ブラウザ単体では印刷画面を経由せず直接PDFファイルを書き出せません。ボタンを押したら、iPad/iPhoneは共有→「プリント」→ピンチアウト（または「PDFとして保存」）、PCは送信先「PDFに保存」を選んでください。
       </div>
       <div class="report-sheet" id="reportSheet"></div>
     </div>
@@ -637,7 +454,7 @@
   </div>
 
   <script>
-    var STORAGE_KEY = "dodgeball_stats_v12";
+    var STORAGE_KEY = "dodgeball_stats_v13";
     var PLAYER_MAX = 20;
     var DEFAULT_ROSTER = {
       1: "こうた", 2: "こうせい", 3: "たいし", 4: "えいた", 5: "えいしょう", 6: "いぶき",
@@ -662,18 +479,9 @@
 
     var TAP_WINDOW_MS = 320, LONG_PRESS_MS = 450, MOVE_TOLERANCE = 8, SWIPE_THRESHOLD = 32;
     var RADIAL_DEAD_ZONE = 30, RADIAL_RADIUS = 96;
-    var TARGETS = [
-      "1","2","3","4","5","6","7","8","9","10",
-      "11","12","13","14","15","16","17","18","19","20"
-    ];
-    var FLICK_ACTIONS = {
-      N:"アタック成功", NE:"アシストパス", E:"スルー失敗", SE:"パスカット",
-      S:"アタック失敗", SW:"相手パスカット", W:"スルー", NW:"アシストキャッチ"
-    };
-    var RADIAL_ACTIONS = {
-      N:"ノーコンパス", NE:"外野ノータッチ", E:"オーバーライン", SE:"アウトプレイ",
-      S:"キャッチミス", SW:"ダブルパス", W:"ファイブパス", NW:"キープ・フォー・ファイブ"
-    };
+    var TARGETS = ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20"];
+    var FLICK_ACTIONS = { N:"アタック成功", NE:"アシストパス", E:"スルー失敗", SE:"パスカット", S:"アタック失敗", SW:"相手パスカット", W:"スルー", NW:"アシストキャッチ" };
+    var RADIAL_ACTIONS = { N:"ノーコンパス", NE:"外野ノータッチ", E:"オーバーライン", SE:"アウトプレイ", S:"キャッチミス", SW:"ダブルパス", W:"ファイブパス", NW:"キープ・フォー・ファイブ" };
     var RADIAL_COORDS = [
       {key:"N",angleDeg:-90},{key:"NE",angleDeg:-45},{key:"E",angleDeg:0},{key:"SE",angleDeg:45},
       {key:"S",angleDeg:90},{key:"SW",angleDeg:135},{key:"W",angleDeg:180},{key:"NW",angleDeg:-135}
@@ -684,42 +492,39 @@
       "ノーコンパス", "外野ノータッチ", "ダブルパス", "アウトプレイ", "その他のファウル"
     ];
     var REPORT_COLS = [
-      { key:"アタック成功", label:"A成功", type:"off" },
-      { key:"アタック失敗", label:"A失敗", type:"off" },
-      { key:"__ATK_RATE__", label:"A率", type:"rate" },
-      { key:"スルー", label:"スルー", type:"off" },
-      { key:"アシストパス", label:"アシＰ", type:"off" },
-      { key:"スルー失敗", label:"S失敗", type:"foul" },
-      { key:"キャッチミス", label:"Cミス", type:"foul" },
-      { key:"ファイブパス", label:"5パス", type:"foul" },
-      { key:"ヘッドアタック", label:"ＨＡ", type:"foul" },
-      { key:"オーバーライン", label:"ＯＬ", type:"foul" },
-      { key:"キープ・フォー・ファイブ", label:"ＫＦ５", type:"foul" },
-      { key:"相手パスカット", label:"相PC", type:"foul" },
-      { key:"ノーコンパス", label:"Nパス", type:"foul" },
-      { key:"外野ノータッチ", label:"外NT", type:"foul" },
-      { key:"ダブルパス", label:"Wパス", type:"foul" },
-      { key:"アウトプレイ", label:"Oプレ", type:"foul" },
-      { key:"その他のファウル", label:"他F", type:"foul" },
-      { key:"キャッチ", label:"C", type:"def" },
-      { key:"アウト", label:"OUT", type:"def" },
-      { key:"__CATCH_RATE__", label:"C率", type:"rate" },
-      { key:"パスカット", label:"PC", type:"def" },
-      { key:"アシストキャッチ", label:"アシC", type:"def" },
-      { key:"__STARTER__", label:"先発", type:"def" },
-      { key:"__SURV_CNT__", label:"生存", type:"def" },
-      { key:"__SURV_RATE__", label:"生存率", type:"rate" },
-      { key:"__CONTRIB__", label:"貢献度", type:"rate", sep:true }
+      { key:"アタック成功", label:"A成功", type:"off", w:3.4 },
+      { key:"アタック失敗", label:"A失敗", type:"off", w:3.4 },
+      { key:"__ATK_RATE__", label:"A率", type:"rate", w:3.6 },
+      { key:"スルー", label:"スルー", type:"off", w:3.3 },
+      { key:"アシストパス", label:"アシＰ", type:"off", w:3.3 },
+      { key:"スルー失敗", label:"S失敗", type:"foul", w:2.7 },
+      { key:"キャッチミス", label:"Cミス", type:"foul", w:2.7 },
+      { key:"ファイブパス", label:"5パス", type:"foul", w:2.7 },
+      { key:"ヘッドアタック", label:"ＨＡ", type:"foul", w:2.5 },
+      { key:"オーバーライン", label:"ＯＬ", type:"foul", w:2.5 },
+      { key:"キープ・フォー・ファイブ", label:"ＫＦ５", type:"foul", w:2.7 },
+      { key:"相手パスカット", label:"相PC", type:"foul", w:2.7 },
+      { key:"ノーコンパス", label:"Nパス", type:"foul", w:2.7 },
+      { key:"外野ノータッチ", label:"外NT", type:"foul", w:2.7 },
+      { key:"ダブルパス", label:"Wパス", type:"foul", w:2.7 },
+      { key:"アウトプレイ", label:"Oプレ", type:"foul", w:2.7 },
+      { key:"その他のファウル", label:"他F", type:"foul", w:2.5 },
+      { key:"キャッチ", label:"C", type:"def", w:3.1 },
+      { key:"アウト", label:"OUT", type:"def", w:3.1 },
+      { key:"__CATCH_RATE__", label:"C率", type:"rate", w:3.6 },
+      { key:"パスカット", label:"PC", type:"def", w:3.1 },
+      { key:"アシストキャッチ", label:"アシC", type:"def", w:3.2 },
+      { key:"__STARTER__", label:"先発", type:"def", w:2.6 },
+      { key:"__SURV_CNT__", label:"生存", type:"def", w:2.6 },
+      { key:"__SURV_RATE__", label:"生存率", type:"rate", w:3.8 },
+      { key:"__CONTRIB__", label:"貢献度", type:"rate", w:3.8, sep:true }
     ];
 
     var logs = [];
     var gameCount = 1;
-    var meta = {
-      tournament: "", venue: "", date: new Date().toISOString().slice(0,10),
-      qualBlock: "", qualRank: "", tourResult: "",
-      roster: Object.assign({}, DEFAULT_ROSTER)
-    };
+    var meta = { tournament: "", venue: "", date: new Date().toISOString().slice(0,10), qualBlock: "", qualRank: "", tourResult: "", roster: Object.assign({}, DEFAULT_ROSTER) };
     var backupBeforeClear = null, pendingTarget = null;
+    var lastMetaDraft = null, lastStarterDraft = null, lastResultDraft = null;
     var selectedStarterIn = {}, selectedStarterOut = {}, selectedStarterJbPlayer = null, selectedStarterJbResult = null;
     var selectedAllyMap = {}, selectedOppCount = null;
     var vpAlly = null, vpOpp = null;
@@ -795,31 +600,33 @@
     });
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ gameCount: gameCount, logs: logs, meta: meta })); } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          gameCount: gameCount, logs: logs, meta: meta,
+          lastMetaDraft: lastMetaDraft, lastStarterDraft: lastStarterDraft, lastResultDraft: lastResultDraft
+        }));
+      } catch (_) {}
     }
     function loadState() {
       try {
-        var keys = [STORAGE_KEY, "dodgeball_stats_v11", "dodgeball_stats_v10", "dodgeball_stats_v9"];
+        var keys = [STORAGE_KEY, "dodgeball_stats_v12", "dodgeball_stats_v11", "dodgeball_stats_v10"];
         var raw = null;
-        for (var i = 0; i < keys.length; i++) {
-          raw = localStorage.getItem(keys[i]);
-          if (raw) break;
-        }
+        for (var i = 0; i < keys.length; i++) { raw = localStorage.getItem(keys[i]); if (raw) break; }
         if (!raw) return false;
         var parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.logs)) logs = parsed.logs;
         if (parsed && typeof parsed.gameCount === "number" && parsed.gameCount >= 1) gameCount = parsed.gameCount;
         if (parsed && parsed.meta && typeof parsed.meta === "object") {
           meta = {
-            tournament: parsed.meta.tournament || "",
-            venue: parsed.meta.venue || "",
+            tournament: parsed.meta.tournament || "", venue: parsed.meta.venue || "",
             date: parsed.meta.date || new Date().toISOString().slice(0,10),
-            qualBlock: parsed.meta.qualBlock || "",
-            qualRank: parsed.meta.qualRank || "",
-            tourResult: parsed.meta.tourResult || "",
+            qualBlock: parsed.meta.qualBlock || "", qualRank: parsed.meta.qualRank || "", tourResult: parsed.meta.tourResult || "",
             roster: Object.assign({}, DEFAULT_ROSTER, parsed.meta.roster || {})
           };
         }
+        if (parsed && parsed.lastMetaDraft) lastMetaDraft = parsed.lastMetaDraft;
+        if (parsed && parsed.lastStarterDraft) lastStarterDraft = parsed.lastStarterDraft;
+        if (parsed && parsed.lastResultDraft) lastResultDraft = parsed.lastResultDraft;
         return logs.length > 0 || gameCount > 1;
       } catch (_) { return false; }
     }
@@ -827,13 +634,8 @@
     function nowTime() { return new Date().toTimeString().slice(0,8); }
     function vibrate(p) { if (navigator.vibrate) { try { navigator.vibrate(p || 15); } catch (_) {} } }
     function showToast(msg) { if (toastEl) toastEl.textContent = msg; }
-    function escapeHtml(s) {
-      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-    }
-    function formatTargetLabel(t) {
-      if (/^\d+$/.test(t)) { var n = meta.roster[t]; return n ? "#" + t + "(" + n + ")" : "#" + t; }
-      return t;
-    }
+    function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+    function formatTargetLabel(t) { if (/^\d+$/.test(t)) { var n = meta.roster[t]; return n ? "#" + t + "(" + n + ")" : "#" + t; } return t; }
     function getDirection8(dx, dy) {
       var a = Math.atan2(dy, dx) * (180 / Math.PI);
       if (a >= -22.5 && a < 22.5) return "E";
@@ -849,37 +651,25 @@
     function initRadialMenu() {
       RADIAL_COORDS.forEach(function (item) {
         var rad = (item.angleDeg * Math.PI) / 180;
-        var el = document.createElement("div");
-        el.className = "radial-item";
-        el.textContent = RADIAL_ACTIONS[item.key];
-        el.style.marginLeft = Math.cos(rad) * RADIAL_RADIUS + "px";
-        el.style.marginTop = Math.sin(rad) * RADIAL_RADIUS + "px";
-        radialRingEl.appendChild(el);
-        radialItemEls[item.key] = el;
+        var el = document.createElement("div"); el.className = "radial-item"; el.textContent = RADIAL_ACTIONS[item.key];
+        el.style.marginLeft = Math.cos(rad) * RADIAL_RADIUS + "px"; el.style.marginTop = Math.sin(rad) * RADIAL_RADIUS + "px";
+        radialRingEl.appendChild(el); radialItemEls[item.key] = el;
       });
     }
     function openRadialMenu(cx, cy) {
       clearTextSelection();
-      var pad = 135;
-      var x = Math.max(pad, Math.min(window.innerWidth - pad, cx));
-      var y = Math.max(pad, Math.min(window.innerHeight - pad, cy));
-      radialRingEl.style.left = x + "px"; radialRingEl.style.top = y + "px";
-      highlightRadialDir(null); radialOverlayEl.classList.add("open");
+      var pad = 135, x = Math.max(pad, Math.min(window.innerWidth - pad, cx)), y = Math.max(pad, Math.min(window.innerHeight - pad, cy));
+      radialRingEl.style.left = x + "px"; radialRingEl.style.top = y + "px"; highlightRadialDir(null); radialOverlayEl.classList.add("open");
       return { cx: x, cy: y };
     }
-    function highlightRadialDir(dir) {
-      Object.keys(radialItemEls).forEach(function (k) {
-        radialItemEls[k].classList.toggle("active", k === dir);
-      });
-    }
+    function highlightRadialDir(dir) { Object.keys(radialItemEls).forEach(function (k) { radialItemEls[k].classList.toggle("active", k === dir); }); }
     function closeRadialMenu() { radialOverlayEl.classList.remove("open"); highlightRadialDir(null); clearTextSelection(); }
 
     function recordEvent(target, action, note, rowType, extra) {
       backupBeforeClear = null;
       var entry = { time: nowTime(), game: gameCount, target: target, action: action, note: note || "", rowType: rowType || "normal" };
       if (extra) entry.extra = extra;
-      logs.push(entry);
-      saveState(); renderLogs();
+      logs.push(entry); saveState(); renderLogs();
       if (rowType === "game") showToast("=== " + action + "（第" + gameCount + "試合） ===");
       else if (rowType === "result") showToast("結果記録：" + note);
       else if (rowType === "starter") showToast("先発記録：" + note);
@@ -890,29 +680,18 @@
     function startNewGame() { gameCount += 1; recordEvent("-", "新規試合", "第" + gameCount + "試合開始", "game"); }
 
     function initQualRankSelect() {
-      for (var i = 1; i <= 20; i++) {
-        var opt = document.createElement("option");
-        opt.value = String(i);
-        opt.textContent = i + "位";
-        metaQualRankEl.appendChild(opt);
-      }
+      for (var i = 1; i <= 20; i++) { var opt = document.createElement("option"); opt.value = String(i); opt.textContent = i + "位"; metaQualRankEl.appendChild(opt); }
     }
-    function syncTourResult() {
-      if (metaTourSelectEl.value) metaTourInputEl.value = metaTourSelectEl.value;
-    }
+    function syncTourResult() { if (metaTourSelectEl.value) metaTourInputEl.value = metaTourSelectEl.value; }
     function initRosterInputs() {
       rosterGridEl.innerHTML = "";
-      var opts = ['<option value="">手入力</option>'].concat(NAME_CANDIDATES.map(function (n) {
-        return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>";
-      })).join("");
+      var opts = ['<option value="">手入力</option>'].concat(NAME_CANDIDATES.map(function (n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + "</option>"; })).join("");
       for (var i = 1; i <= PLAYER_MAX; i++) {
-        var wrap = document.createElement("div");
-        wrap.className = "roster-item";
+        var wrap = document.createElement("div"); wrap.className = "roster-item";
         wrap.innerHTML = '<div class="roster-num">#' + i + '</div><div class="roster-inputs"><select data-roster-sel="' + i + '">' + opts + '</select><input type="text" data-roster-inp="' + i + '" placeholder="名前" autocomplete="off" /></div>';
         rosterGridEl.appendChild(wrap);
         (function (idx) {
-          var sel = wrap.querySelector('[data-roster-sel="' + idx + '"]');
-          var inp = wrap.querySelector('[data-roster-inp="' + idx + '"]');
+          var sel = wrap.querySelector('[data-roster-sel="' + idx + '"]'), inp = wrap.querySelector('[data-roster-inp="' + idx + '"]');
           sel.addEventListener("change", function () { if (sel.value) inp.value = sel.value; });
         })(i);
       }
@@ -925,65 +704,51 @@
         rosterGridEl.querySelector('[data-roster-inp="' + i + '"]').value = val;
       }
     }
-    function openMetaModal() {
-      metaTournamentEl.value = meta.tournament || "";
-      metaVenueEl.value = meta.venue || "";
-      metaDateEl.value = meta.date || new Date().toISOString().slice(0,10);
-      metaQualBlockEl.value = meta.qualBlock || "";
-      metaQualRankEl.value = meta.qualRank || "";
-      metaTourInputEl.value = meta.tourResult || "";
+    function populateMetaModal(draft) {
+      var d = draft || meta;
+      metaTournamentEl.value = d.tournament || ""; metaVenueEl.value = d.venue || ""; metaDateEl.value = d.date || new Date().toISOString().slice(0,10);
+      metaQualBlockEl.value = d.qualBlock || ""; metaQualRankEl.value = d.qualRank || ""; metaTourInputEl.value = d.tourResult || "";
       var presets = ["優勝","準優勝","3位","4位","ベスト4","ベスト8","ベスト16"];
-      metaTourSelectEl.value = presets.indexOf(meta.tourResult || "") >= 0 ? meta.tourResult : "";
+      metaTourSelectEl.value = presets.indexOf(d.tourResult || "") >= 0 ? d.tourResult : "";
+      var r = d.roster || {};
       for (var i = 1; i <= PLAYER_MAX; i++) {
-        var val = meta.roster[i] || "";
-        var sel = rosterGridEl.querySelector('[data-roster-sel="' + i + '"]');
-        var inp = rosterGridEl.querySelector('[data-roster-inp="' + i + '"]');
-        inp.value = val;
-        sel.value = NAME_CANDIDATES.indexOf(val) >= 0 ? val : "";
+        var val = r[i] || "";
+        rosterGridEl.querySelector('[data-roster-sel="' + i + '"]').value = NAME_CANDIDATES.indexOf(val) >= 0 ? val : "";
+        rosterGridEl.querySelector('[data-roster-inp="' + i + '"]').value = val;
       }
-      metaModalEl.classList.add("open");
     }
+    function openMetaModal(draft) { populateMetaModal(draft || meta); metaModalEl.classList.add("open"); }
     function closeMetaModal(save) {
       if (save) {
-        meta.tournament = metaTournamentEl.value.trim();
-        meta.venue = metaVenueEl.value.trim();
-        meta.date = metaDateEl.value;
-        meta.qualBlock = metaQualBlockEl.value;
-        meta.qualRank = metaQualRankEl.value;
-        meta.tourResult = metaTourInputEl.value.trim() || metaTourSelectEl.value;
+        lastMetaDraft = {
+          tournament: meta.tournament, venue: meta.venue, date: meta.date,
+          qualBlock: meta.qualBlock, qualRank: meta.qualRank, tourResult: meta.tourResult,
+          roster: Object.assign({}, meta.roster)
+        };
+        meta.tournament = metaTournamentEl.value.trim(); meta.venue = metaVenueEl.value.trim(); meta.date = metaDateEl.value;
+        meta.qualBlock = metaQualBlockEl.value; meta.qualRank = metaQualRankEl.value; meta.tourResult = metaTourInputEl.value.trim() || metaTourSelectEl.value;
         var nextRoster = {};
-        for (var i = 1; i <= PLAYER_MAX; i++) {
-          var v = rosterGridEl.querySelector('[data-roster-inp="' + i + '"]').value.trim();
-          if (v) nextRoster[i] = v;
-        }
+        for (var i = 1; i <= PLAYER_MAX; i++) { var v = rosterGridEl.querySelector('[data-roster-inp="' + i + '"]').value.trim(); if (v) nextRoster[i] = v; }
         meta.roster = nextRoster;
-        saveState(); refreshGridLabels(); showToast("大会情報・選手名簿を保存しました");
+        saveState(); refreshGridLabels();
+        recordEvent("大会・名簿", "更新", (meta.tournament || "未設定") + (meta.venue ? " in" + meta.venue : ""), "meta");
       }
       metaModalEl.classList.remove("open");
     }
     function refreshGridLabels() {
       var btns = gridEl.querySelectorAll(".btn");
-      for (var i = 0; i < btns.length; i++) {
-        var btn = btns[i], t = btn.dataset.target, subEl = btn.querySelector(".sub");
-        if (!subEl) continue;
-        subEl.textContent = meta.roster[t] ? meta.roster[t] : "tap / 8-flick";
-      }
+      for (var i = 0; i < btns.length; i++) { var btn = btns[i], t = btn.dataset.target, subEl = btn.querySelector(".sub"); if (subEl) subEl.textContent = meta.roster[t] ? meta.roster[t] : "tap / 8-flick"; }
     }
 
     function initOpponentSelect() {
       if (opponentSelectEl.dataset.inited) return;
       OPPONENT_CANDIDATES.forEach(function (name) {
-        var opt = document.createElement("option");
-        opt.value = name; opt.textContent = name;
+        var opt = document.createElement("option"); opt.value = name; opt.textContent = name;
         opponentSelectEl.insertBefore(opt, opponentSelectEl.querySelector('option[value="__CUSTOM__"]'));
       });
       opponentSelectEl.dataset.inited = "1";
     }
-    function syncOpponentSelect() {
-      var v = opponentSelectEl.value;
-      if (v && v !== "__CUSTOM__") opponentNameInputEl.value = v;
-      if (v === "__CUSTOM__") opponentNameInputEl.focus();
-    }
+    function syncOpponentSelect() { var v = opponentSelectEl.value; if (v && v !== "__CUSTOM__") opponentNameInputEl.value = v; if (v === "__CUSTOM__") opponentNameInputEl.focus(); }
     function updateStageUI() {
       var stage = stageSelectEl.value, round = roundSelectEl.value;
       roundWrapEl.style.display = stage === "トーナメント" ? "" : "none";
@@ -993,77 +758,52 @@
       if (!showSet) setSelectEl.value = "";
     }
     function buildStageLabel(shortTor) {
-      var stage = stageSelectEl.value;
-      if (!stage) return "";
-      if (stage === "予選") return "予選";
+      var stage = stageSelectEl.value; if (!stage) return ""; if (stage === "予選") return "予選";
       return [shortTor ? "T" : "トーナメント", roundSelectEl.value, setSelectEl.value].filter(Boolean).join(" ");
     }
-    function shortenStageLabel(label) {
-      if (!label) return "-";
-      return String(label).replace(/^トーナメント(?=\s|$)/, "T");
-    }
-    function formatShortJb(jbPlayer, jbResult) {
-      if (!jbPlayer) return "-";
-      var mark = jbResult === "自軍ボール" ? "◯" : (jbResult === "相手ボール" ? "×" : "");
-      return String(jbPlayer) + mark;
-    }
+    function shortenStageLabel(label) { return label ? String(label).replace(/^トーナメント(?=\s|$)/, "T") : "-"; }
+    function formatShortJb(jbPlayer, jbResult) { if (!jbPlayer) return "-"; return String(jbPlayer) + (jbResult === "自軍ボール" ? "◯" : (jbResult === "相手ボール" ? "×" : "")); }
 
     function createStarterPickers() {
       starterInPickerEl.innerHTML = ""; starterOutPickerEl.innerHTML = ""; starterJbPlayerPickerEl.innerHTML = "";
       for (var i = 1; i <= PLAYER_MAX; i++) {
         (function (num) {
-          var bIn = document.createElement("button");
-          bIn.type = "button"; bIn.className = "pick-btn"; bIn.dataset.num = String(num); bIn.textContent = String(num);
+          var bIn = document.createElement("button"); bIn.type = "button"; bIn.className = "pick-btn"; bIn.dataset.num = String(num); bIn.textContent = String(num);
           bIn.addEventListener("click", function () { selectedStarterIn[num] = !selectedStarterIn[num]; updateStarterPickerUI(); });
           starterInPickerEl.appendChild(bIn);
-
-          var bOut = document.createElement("button");
-          bOut.type = "button"; bOut.className = "pick-btn"; bOut.dataset.num = String(num); bOut.textContent = String(num);
+          var bOut = document.createElement("button"); bOut.type = "button"; bOut.className = "pick-btn"; bOut.dataset.num = String(num); bOut.textContent = String(num);
           bOut.addEventListener("click", function () { selectedStarterOut[num] = !selectedStarterOut[num]; updateStarterPickerUI(); });
           starterOutPickerEl.appendChild(bOut);
-
-          var jb = document.createElement("button");
-          jb.type = "button"; jb.className = "pick-btn"; jb.dataset.num = String(num); jb.textContent = String(num);
+          var jb = document.createElement("button"); jb.type = "button"; jb.className = "pick-btn"; jb.dataset.num = String(num); jb.textContent = String(num);
           jb.addEventListener("click", function () { selectedStarterJbPlayer = selectedStarterJbPlayer === num ? null : num; updateStarterPickerUI(); });
           starterJbPlayerPickerEl.appendChild(jb);
         })(i);
       }
       var resBtns = starterJbResultPickerEl.querySelectorAll(".pick-btn");
       for (var j = 0; j < resBtns.length; j++) {
-        resBtns[j].addEventListener("click", function () {
-          var v = this.dataset.jbRes;
-          selectedStarterJbResult = selectedStarterJbResult === v ? null : v;
-          updateStarterPickerUI();
-        });
+        resBtns[j].addEventListener("click", function () { var v = this.dataset.jbRes; selectedStarterJbResult = selectedStarterJbResult === v ? null : v; updateStarterPickerUI(); });
       }
     }
     function updateStarterPickerUI() {
       var sIn = mapKeysSorted(selectedStarterIn), sOut = mapKeysSorted(selectedStarterOut);
-      starterInCountEl.textContent = sIn.length + "人";
-      starterInNumbersEl.textContent = sIn.length ? "選択中：" + sIn.map(function (n) { return "#" + n; }).join(", ") : "選択中：なし";
-      var inBtns = starterInPickerEl.querySelectorAll(".pick-btn");
-      for (var i = 0; i < inBtns.length; i++) inBtns[i].classList.toggle("selected-ally", !!selectedStarterIn[inBtns[i].dataset.num]);
-
-      starterOutCountEl.textContent = sOut.length + "人";
-      starterOutNumbersEl.textContent = sOut.length ? "選択中：" + sOut.map(function (n) { return "#" + n; }).join(", ") : "選択中：なし";
-      var outBtns = starterOutPickerEl.querySelectorAll(".pick-btn");
-      for (var j = 0; j < outBtns.length; j++) outBtns[j].classList.toggle("selected-out", !!selectedStarterOut[outBtns[j].dataset.num]);
-
+      starterInCountEl.textContent = sIn.length + "人"; starterInNumbersEl.textContent = sIn.length ? "選択中：" + sIn.map(function (n) { return "#" + n; }).join(", ") : "選択中：なし";
+      var inBtns = starterInPickerEl.querySelectorAll(".pick-btn"); for (var i = 0; i < inBtns.length; i++) inBtns[i].classList.toggle("selected-ally", !!selectedStarterIn[inBtns[i].dataset.num]);
+      starterOutCountEl.textContent = sOut.length + "人"; starterOutNumbersEl.textContent = sOut.length ? "選択中：" + sOut.map(function (n) { return "#" + n; }).join(", ") : "選択中：なし";
+      var outBtns = starterOutPickerEl.querySelectorAll(".pick-btn"); for (var j = 0; j < outBtns.length; j++) outBtns[j].classList.toggle("selected-out", !!selectedStarterOut[outBtns[j].dataset.num]);
       starterJbPlayerTextEl.textContent = selectedStarterJbPlayer === null ? "未選択" : "#" + selectedStarterJbPlayer;
-      var jbBtns = starterJbPlayerPickerEl.querySelectorAll(".pick-btn");
-      for (var k = 0; k < jbBtns.length; k++) jbBtns[k].classList.toggle("selected-jb", selectedStarterJbPlayer === Number(jbBtns[k].dataset.num));
-
+      var jbBtns = starterJbPlayerPickerEl.querySelectorAll(".pick-btn"); for (var k = 0; k < jbBtns.length; k++) jbBtns[k].classList.toggle("selected-jb", selectedStarterJbPlayer === Number(jbBtns[k].dataset.num));
       starterJbResultTextEl.textContent = selectedStarterJbResult || "未選択";
       var resBtns = starterJbResultPickerEl.querySelectorAll(".pick-btn");
-      for (var m = 0; m < resBtns.length; m++) {
-        var r = resBtns[m].dataset.jbRes;
-        resBtns[m].classList.toggle("selected-ally", selectedStarterJbResult === r && r === "自軍ボール");
-        resBtns[m].classList.toggle("selected-opp", selectedStarterJbResult === r && r === "相手ボール");
-      }
+      for (var m = 0; m < resBtns.length; m++) { var r = resBtns[m].dataset.jbRes; resBtns[m].classList.toggle("selected-ally", selectedStarterJbResult === r && r === "自軍ボール"); resBtns[m].classList.toggle("selected-opp", selectedStarterJbResult === r && r === "相手ボール"); }
     }
-    function openStarterModal() {
+    function openStarterModal(draft) {
       starterTitleEl.textContent = "第" + gameCount + "試合 先発メンバー選択";
-      selectedStarterIn = {}; selectedStarterOut = {}; selectedStarterJbPlayer = null; selectedStarterJbResult = null;
+      selectedStarterIn = {}; selectedStarterOut = {};
+      if (draft) {
+        (draft.inList || []).forEach(function (n) { selectedStarterIn[n] = true; });
+        (draft.outList || []).forEach(function (n) { selectedStarterOut[n] = true; });
+        selectedStarterJbPlayer = draft.jbPlayer || null; selectedStarterJbResult = draft.jbResult || null;
+      } else { selectedStarterJbPlayer = null; selectedStarterJbResult = null; }
       updateStarterPickerUI(); starterModalEl.classList.add("open");
     }
     function closeStarterModal(save) {
@@ -1072,9 +812,9 @@
         var inTxt = sIn.length ? sIn.map(function (n) { return "#" + n; }).join(",") : "なし";
         var outTxt = sOut.length ? sOut.map(function (n) { return "#" + n; }).join(",") : "なし";
         var jbShort = formatShortJb(selectedStarterJbPlayer, selectedStarterJbResult);
-        recordEvent("第" + gameCount + "試合", "先発", "内野" + sIn.length + "人(" + inTxt + ") / 外野" + sOut.length + "人(" + outTxt + ") / JB:" + jbShort, "starter", {
-          inList: sIn, outList: sOut, jbPlayer: selectedStarterJbPlayer, jbResult: selectedStarterJbResult, jbShort: jbShort
-        });
+        var extra = { inList: sIn, outList: sOut, jbPlayer: selectedStarterJbPlayer, jbResult: selectedStarterJbResult, jbShort: jbShort };
+        lastStarterDraft = extra;
+        recordEvent("第" + gameCount + "試合", "先発", "内野" + sIn.length + "人(" + inTxt + ") / 外野" + sOut.length + "人(" + outTxt + ") / JB:" + jbShort, "starter", extra);
       }
       starterModalEl.classList.remove("open");
     }
@@ -1098,15 +838,9 @@
       }
     }
     function stepVp(side, delta) {
-      var s = mapKeysSorted(selectedAllyMap);
-      var baseDefault = selectedOppCount !== null ? selectedOppCount : s.length;
-      if (side === "ally") {
-        var baseA = vpAlly === null ? baseDefault : vpAlly;
-        vpAlly = Math.max(0, Math.min(PLAYER_MAX, baseA + delta));
-      } else {
-        var baseO = vpOpp === null ? baseDefault : vpOpp;
-        vpOpp = Math.max(0, Math.min(PLAYER_MAX, baseO + delta));
-      }
+      var s = mapKeysSorted(selectedAllyMap), baseDefault = selectedOppCount !== null ? selectedOppCount : s.length;
+      if (side === "ally") vpAlly = Math.max(0, Math.min(PLAYER_MAX, (vpAlly === null ? baseDefault : vpAlly) + delta));
+      else vpOpp = Math.max(0, Math.min(PLAYER_MAX, (vpOpp === null ? baseDefault : vpOpp) + delta));
       updateResultPickerUI();
     }
     function clearVpScore() { vpAlly = null; vpOpp = null; updateResultPickerUI(); }
@@ -1124,57 +858,53 @@
     }
     function updateResultPickerUI() {
       var s = mapKeysSorted(selectedAllyMap);
-      allyCountTextEl.textContent = s.length + "人";
-      allyNumbersTextEl.textContent = s.length ? "選択中：" + s.map(function (n) { return "#" + n; }).join(", ") : "選択中：なし";
-      var aBtns = allyPickerEl.querySelectorAll(".pick-btn");
-      for (var i = 0; i < aBtns.length; i++) aBtns[i].classList.toggle("selected-ally", !!selectedAllyMap[aBtns[i].dataset.num]);
+      allyCountTextEl.textContent = s.length + "人"; allyNumbersTextEl.textContent = s.length ? "選択中：" + s.map(function (n) { return "#" + n; }).join(", ") : "選択中：なし";
+      var aBtns = allyPickerEl.querySelectorAll(".pick-btn"); for (var i = 0; i < aBtns.length; i++) aBtns[i].classList.toggle("selected-ally", !!selectedAllyMap[aBtns[i].dataset.num]);
       oppCountTextEl.textContent = selectedOppCount === null ? "未選択" : selectedOppCount + "人";
-      var oBtns = oppPickerEl.querySelectorAll(".pick-btn");
-      for (var j = 0; j < oBtns.length; j++) oBtns[j].classList.toggle("selected-opp", selectedOppCount === Number(oBtns[j].dataset.opp));
-
+      var oBtns = oppPickerEl.querySelectorAll(".pick-btn"); for (var j = 0; j < oBtns.length; j++) oBtns[j].classList.toggle("selected-opp", selectedOppCount === Number(oBtns[j].dataset.opp));
       var isDraw = selectedOppCount !== null && s.length === selectedOppCount;
       vpBoxEl.style.display = isDraw ? "" : "none";
-      if (isDraw) {
-        if (vpAlly === null) vpAlly = s.length;
-        if (vpOpp === null) vpOpp = selectedOppCount;
-        vpTitleTextEl.textContent = "同点（" + s.length + "-" + selectedOppCount + "）→ VP延長がある場合のみ増減";
-      }
-      vpAllyValEl.textContent = vpAlly === null ? "-" : String(vpAlly);
-      vpOppValEl.textContent = vpOpp === null ? "-" : String(vpOpp);
-
+      if (isDraw) { if (vpAlly === null) vpAlly = s.length; if (vpOpp === null) vpOpp = selectedOppCount; vpTitleTextEl.textContent = "同点（" + s.length + "-" + selectedOppCount + "）→ VP延長がある場合のみ増減"; }
+      vpAllyValEl.textContent = vpAlly === null ? "-" : String(vpAlly); vpOppValEl.textContent = vpOpp === null ? "-" : String(vpOpp);
       var jRes = judgeResult(s.length, selectedOppCount, isDraw ? vpAlly : null, isDraw ? vpOpp : null);
       autoScoreBoxEl.textContent = jRes ? "自動判定：" + jRes.text : "スコア判定：相手残数を選ぶと自動判定します";
     }
-    function openResultModal() {
+    function openResultModal(draft) {
       resultTitleEl.textContent = "第" + gameCount + "試合 結果入力";
-      opponentSelectEl.value = ""; stageSelectEl.value = "予選"; roundSelectEl.value = ""; setSelectEl.value = "";
-      updateStageUI();
-      opponentNameInputEl.value = "";
-      selectedAllyMap = {}; selectedOppCount = null; vpAlly = null; vpOpp = null; resultNoteInputEl.value = "";
-      updateResultPickerUI(); resultModalEl.classList.add("open");
+      selectedAllyMap = {};
+      if (draft) {
+        opponentSelectEl.value = OPPONENT_CANDIDATES.indexOf(draft.opponent || "") >= 0 ? draft.opponent : (draft.opponent ? "__CUSTOM__" : "");
+        opponentNameInputEl.value = draft.opponent || "";
+        var stLabel = draft.stageLabel || "";
+        if (stLabel.indexOf("予選") === 0) { stageSelectEl.value = "予選"; roundSelectEl.value = ""; setSelectEl.value = ""; }
+        else if (stLabel.indexOf("トーナメント") === 0 || stLabel.indexOf("T") === 0) {
+          stageSelectEl.value = "トーナメント";
+          var parts = stLabel.replace(/^トーナメント|^T/, "").trim().split(/\s+/);
+          roundSelectEl.value = parts[0] || ""; setSelectEl.value = parts[1] || "";
+        } else { stageSelectEl.value = ""; roundSelectEl.value = ""; setSelectEl.value = ""; }
+        (draft.allyList || []).forEach(function (n) { selectedAllyMap[n] = true; });
+        selectedOppCount = draft.oppCount !== undefined ? draft.oppCount : null;
+        vpAlly = draft.vpAlly !== undefined ? draft.vpAlly : null; vpOpp = draft.vpOpp !== undefined ? draft.vpOpp : null;
+        resultNoteInputEl.value = draft.memo || "";
+      } else {
+        opponentSelectEl.value = ""; stageSelectEl.value = "予選"; roundSelectEl.value = ""; setSelectEl.value = "";
+        opponentNameInputEl.value = ""; selectedOppCount = null; vpAlly = null; vpOpp = null; resultNoteInputEl.value = "";
+      }
+      updateStageUI(); updateResultPickerUI(); resultModalEl.classList.add("open");
     }
     function closeResultModal(save) {
       if (save) {
-        var oppName = opponentNameInputEl.value.trim();
-        var stageLabel = buildStageLabel(false);
-        var shortStage = buildStageLabel(true);
-        var s = mapKeysSorted(selectedAllyMap);
-        var allyCount = s.length;
-        var isDraw = selectedOppCount !== null && allyCount === selectedOppCount;
-        var jRes = judgeResult(allyCount, selectedOppCount, isDraw ? vpAlly : null, isDraw ? vpOpp : null);
-        var memo = resultNoteInputEl.value.trim();
+        var oppName = opponentNameInputEl.value.trim(), stageLabel = buildStageLabel(false), shortStage = buildStageLabel(true);
+        var s = mapKeysSorted(selectedAllyMap), allyCount = s.length, isDraw = selectedOppCount !== null && allyCount === selectedOppCount;
+        var jRes = judgeResult(allyCount, selectedOppCount, isDraw ? vpAlly : null, isDraw ? vpOpp : null), memo = resultNoteInputEl.value.trim();
         var parts = [];
-        if (oppName) parts.push("対" + oppName + (stageLabel ? "（" + stageLabel + "）" : ""));
-        else if (stageLabel) parts.push(stageLabel);
+        if (oppName) parts.push("対" + oppName + (stageLabel ? "（" + stageLabel + "）" : "")); else if (stageLabel) parts.push(stageLabel);
         parts.push("自軍残" + allyCount + "人(" + s.map(function (n) { return "#" + n; }).join(",") + ") / 相手残" + (selectedOppCount === null ? "-" : selectedOppCount + "人"));
         if (jRes) parts.push(jRes.text);
-        var summary = parts.join(" / ");
-        if (memo) summary += "（" + memo + "）";
-        recordEvent("第" + gameCount + "試合", "結果", summary, "result", {
-          opponent: oppName, stageLabel: stageLabel, shortStage: shortStage, allyCount: allyCount, oppCount: selectedOppCount,
-          vpAlly: isDraw ? vpAlly : null, vpOpp: isDraw ? vpOpp : null,
-          outcome: jRes ? jRes.outcome : "", scoreText: jRes ? jRes.text : "", memo: memo
-        });
+        var summary = parts.join(" / "); if (memo) summary += "（" + memo + "）";
+        var extra = { opponent: oppName, stageLabel: stageLabel, shortStage: shortStage, allyList: s, allyCount: allyCount, oppCount: selectedOppCount, vpAlly: isDraw ? vpAlly : null, vpOpp: isDraw ? vpOpp : null, outcome: jRes ? jRes.outcome : "", scoreText: jRes ? jRes.text : "", memo: memo };
+        lastResultDraft = extra;
+        recordEvent("第" + gameCount + "試合", "結果", summary, "result", extra);
       }
       resultModalEl.classList.remove("open");
     }
@@ -1189,91 +919,65 @@
     }
 
     function openNoteModal(t) { pendingTarget = t; noteTitleEl.textContent = formatTargetLabel(t) + " その他のファウル"; noteInputEl.value = ""; noteModalEl.classList.add("open"); }
-    function closeNoteModal(save) {
-      if (save && pendingTarget !== null) recordEvent(pendingTarget, "その他のファウル", noteInputEl.value.trim() || "(内容なし)");
-      pendingTarget = null; noteModalEl.classList.remove("open");
-    }
+    function closeNoteModal(save) { if (save && pendingTarget !== null) recordEvent(pendingTarget, "その他のファウル", noteInputEl.value.trim() || "(内容なし)"); pendingTarget = null; noteModalEl.classList.remove("open"); }
     noteInputEl.addEventListener("keydown", function (e) { if (e.key === "Enter") closeNoteModal(true); if (e.key === "Escape") closeNoteModal(false); });
 
     function resetTapState(t, btn) { var st = buttonStates[t]; if (!st) return; clearTimeout(st.tapTimer); st.tapTimer = null; st.tapCount = 0; btn.classList.remove("tap-armed"); }
     function flushTapCount(t, btn) {
-      var st = buttonStates[t]; if (!st) return;
-      var c = st.tapCount; st.tapCount = 0; st.tapTimer = null; btn.classList.remove("tap-armed");
+      var st = buttonStates[t]; if (!st) return; var c = st.tapCount; st.tapCount = 0; st.tapTimer = null; btn.classList.remove("tap-armed");
       if (c === 1) recordEvent(t, "キャッチ"); else if (c === 2) recordEvent(t, "アウト"); else if (c >= 3) recordEvent(t, "ヘッドアタック");
     }
 
     function createGrid() {
       gridEl.innerHTML = "";
       TARGETS.forEach(function (target) {
-        var btn = document.createElement("button");
-        btn.type = "button"; btn.dataset.target = target; btn.className = "btn";
+        var btn = document.createElement("button"); btn.type = "button"; btn.dataset.target = target; btn.className = "btn";
         var sub = meta.roster[target] ? meta.roster[target] : "tap / 8-flick";
         btn.innerHTML = "<span>" + target + '</span><span class="sub">' + escapeHtml(sub) + "</span>";
         var st = { pointerId: null, startX: 0, startY: 0, longPressTimer: null, longPressed: false, swiped: false, radialActive: false, radialCenterX: 0, radialCenterY: 0, radialDir: null, tapCount: 0, tapTimer: null };
         buttonStates[target] = st;
-
         btn.addEventListener("pointerdown", function (e) {
-          e.preventDefault(); clearTextSelection();
-          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-          st.pointerId = e.pointerId; st.startX = e.clientX; st.startY = e.clientY;
-          st.longPressed = false; st.swiped = false; st.radialActive = false; st.radialDir = null;
-          btn.classList.add("pressing");
-          if (st.tapCount === 1 && st.tapTimer !== null) {
-            clearTimeout(st.tapTimer); st.tapTimer = null; st.radialActive = true;
-            var pos = openRadialMenu(e.clientX, e.clientY);
-            st.radialCenterX = pos.cx; st.radialCenterY = pos.cy; clearTimeout(st.longPressTimer); return;
-          }
+          e.preventDefault(); clearTextSelection(); try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          st.pointerId = e.pointerId; st.startX = e.clientX; st.startY = e.clientY; st.longPressed = false; st.swiped = false; st.radialActive = false; st.radialDir = null; btn.classList.add("pressing");
+          if (st.tapCount === 1 && st.tapTimer !== null) { clearTimeout(st.tapTimer); st.tapTimer = null; st.radialActive = true; var pos = openRadialMenu(e.clientX, e.clientY); st.radialCenterX = pos.cx; st.radialCenterY = pos.cy; clearTimeout(st.longPressTimer); return; }
           clearTimeout(st.longPressTimer);
-          st.longPressTimer = setTimeout(function () {
-            if (st.pointerId === e.pointerId && !st.swiped && !st.radialActive) {
-              st.longPressed = true; resetTapState(target, btn); btn.classList.remove("pressing");
-              vibrate([20,30,20]); openNoteModal(target);
-            }
-          }, LONG_PRESS_MS);
+          st.longPressTimer = setTimeout(function () { if (st.pointerId === e.pointerId && !st.swiped && !st.radialActive) { st.longPressed = true; resetTapState(target, btn); btn.classList.remove("pressing"); vibrate([20,30,20]); openNoteModal(target); } }, LONG_PRESS_MS);
         });
-
         btn.addEventListener("pointermove", function (e) {
           if (st.pointerId !== e.pointerId || st.longPressed) return;
-          if (st.radialActive) {
-            clearTextSelection();
-            var dx = e.clientX - st.radialCenterX, dy = e.clientY - st.radialCenterY;
-            st.radialDir = Math.hypot(dx, dy) >= RADIAL_DEAD_ZONE ? getDirection8(dx, dy) : null;
-            highlightRadialDir(st.radialDir); return;
-          }
+          if (st.radialActive) { clearTextSelection(); var dx = e.clientX - st.radialCenterX, dy = e.clientY - st.radialCenterY; st.radialDir = Math.hypot(dx, dy) >= RADIAL_DEAD_ZONE ? getDirection8(dx, dy) : null; highlightRadialDir(st.radialDir); return; }
           if (st.swiped) return;
           var dx2 = e.clientX - st.startX, dy2 = e.clientY - st.startY, dist = Math.hypot(dx2, dy2);
-          if (dist >= SWIPE_THRESHOLD) {
-            st.swiped = true; clearTimeout(st.longPressTimer); resetTapState(target, btn); btn.classList.remove("pressing");
-            var act = FLICK_ACTIONS[getDirection8(dx2, dy2)]; if (act) recordEvent(target, act);
-          } else if (dist > MOVE_TOLERANCE) clearTimeout(st.longPressTimer);
+          if (dist >= SWIPE_THRESHOLD) { st.swiped = true; clearTimeout(st.longPressTimer); resetTapState(target, btn); btn.classList.remove("pressing"); var act = FLICK_ACTIONS[getDirection8(dx2, dy2)]; if (act) recordEvent(target, act); }
+          else if (dist > MOVE_TOLERANCE) clearTimeout(st.longPressTimer);
         });
-
         var finish = function (e) {
-          if (st.pointerId !== e.pointerId) return;
-          st.pointerId = null; btn.classList.remove("pressing"); clearTimeout(st.longPressTimer);
-          if (st.radialActive) {
-            var dir = st.radialDir; st.radialActive = false; st.radialDir = null; closeRadialMenu();
-            if (dir && RADIAL_ACTIONS[dir]) { resetTapState(target, btn); recordEvent(target, RADIAL_ACTIONS[dir]); return; }
-          }
+          if (st.pointerId !== e.pointerId) return; st.pointerId = null; btn.classList.remove("pressing"); clearTimeout(st.longPressTimer);
+          if (st.radialActive) { var dir = st.radialDir; st.radialActive = false; st.radialDir = null; closeRadialMenu(); if (dir && RADIAL_ACTIONS[dir]) { resetTapState(target, btn); recordEvent(target, RADIAL_ACTIONS[dir]); return; } }
           if (st.longPressed || st.swiped) return;
-          st.tapCount += 1; btn.classList.add("tap-armed");
-          showToast(formatTargetLabel(target) + "：" + st.tapCount + "タップ受付中...");
-          clearTimeout(st.tapTimer); st.tapTimer = setTimeout(function () { flushTapCount(target, btn); }, TAP_WINDOW_MS);
+          st.tapCount += 1; btn.classList.add("tap-armed"); showToast(formatTargetLabel(target) + "：" + st.tapCount + "タップ受付中..."); clearTimeout(st.tapTimer); st.tapTimer = setTimeout(function () { flushTapCount(target, btn); }, TAP_WINDOW_MS);
         };
-        btn.addEventListener("pointerup", finish); btn.addEventListener("pointercancel", finish);
-        btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+        btn.addEventListener("pointerup", finish); btn.addEventListener("pointercancel", finish); btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
         gridEl.appendChild(btn);
       });
     }
 
     function undoLast() {
-      if (backupBeforeClear) {
-        logs = backupBeforeClear.logs; gameCount = backupBeforeClear.gameCount; backupBeforeClear = null;
-        saveState(); renderLogs(); showToast("全消去を復元しました（第" + gameCount + "試合 / " + logs.length + "件）"); return;
-      }
+      if (backupBeforeClear) { logs = backupBeforeClear.logs; gameCount = backupBeforeClear.gameCount; backupBeforeClear = null; saveState(); renderLogs(); showToast("全消去を復元しました"); return; }
       if (!logs.length) { showToast("取り消す記録がありません"); return; }
-      var rm = logs.pop(); if (rm.rowType === "game" && gameCount > 1) gameCount -= 1;
-      saveState(); renderLogs(); showToast("取消：" + (rm.rowType === "game" ? "新規試合" : formatTargetLabel(rm.target) + " " + rm.action));
+      var rm = logs.pop();
+      if (rm.rowType === "game" && gameCount > 1) gameCount -= 1;
+      saveState(); renderLogs();
+      if (rm.rowType === "meta" && lastMetaDraft) {
+        var prevMeta = lastMetaDraft; lastMetaDraft = null; meta = prevMeta; saveState(); refreshGridLabels(); openMetaModal(meta); showToast("大会・名簿の入力画面を復元しました"); return;
+      }
+      if (rm.rowType === "starter") {
+        var stDraft = rm.extra || lastStarterDraft; lastStarterDraft = null; openStarterModal(stDraft); showToast("先発の入力画面を復元しました"); return;
+      }
+      if (rm.rowType === "result") {
+        var resDraft = rm.extra || lastResultDraft; lastResultDraft = null; openResultModal(resDraft); showToast("結果の入力画面を復元しました"); return;
+      }
+      showToast("取消：" + (rm.rowType === "game" ? "新規試合" : formatTargetLabel(rm.target) + " " + rm.action));
     }
     function clearLogs() {
       if (!logs.length && gameCount === 1) { showToast("消去する記録がありません"); return; }
@@ -1282,130 +986,77 @@
     }
 
     function extractStarterNumsFromNote(note) {
-      var nums = {};
-      var mIn = String(note).match(/内野\d+人\(([^)]*)\)/);
-      var mOut = String(note).match(/外野\d+人\(([^)]*)\)/);
-      [mIn, mOut].forEach(function (m) {
-        if (!m || !m[1]) return;
-        m[1].split(",").forEach(function (tok) {
-          var n = Number(tok.replace("#", "").trim());
-          if (n >= 1 && n <= PLAYER_MAX) nums[n] = true;
-        });
-      });
+      var nums = {}, mIn = String(note).match(/内野\d+人\(([^)]*)\)/), mOut = String(note).match(/外野\d+人\(([^)]*)\)/);
+      [mIn, mOut].forEach(function (m) { if (!m || !m[1]) return; m[1].split(",").forEach(function (tok) { var n = Number(tok.replace("#", "").trim()); if (n >= 1 && n <= PLAYER_MAX) nums[n] = true; }); });
       return mapKeysSorted(nums);
     }
 
     function openReportModal() {
       var counts = {}, starters = {}, survCnt = {};
       for (var i = 1; i <= PLAYER_MAX; i++) { counts[i] = {}; starters[i] = 0; survCnt[i] = 0; }
-      var gameJb = {}, gameOutNums = {}, gameResults = [], oppStats = {};
-      var wins = 0, losses = 0, draws = 0;
+      var gameJb = {}, gameOutNums = {}, gameResults = [], oppStats = {}, wins = 0, losses = 0, draws = 0;
 
       logs.forEach(function (r) {
         var t = String(r.target);
-        if (/^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= PLAYER_MAX) {
-          var n = Number(t);
-          counts[n][r.action] = (counts[n][r.action] || 0) + 1;
-        }
+        if (/^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= PLAYER_MAX) { var n = Number(t); counts[n][r.action] = (counts[n][r.action] || 0) + 1; }
         if (r.rowType === "starter") {
-          var starterNums = {};
-          var outList = [];
+          var starterNums = {}, outList = [];
           if (r.extra) {
             gameJb[r.game] = r.extra.jbShort || formatShortJb(r.extra.jbPlayer, r.extra.jbResult);
             (r.extra.inList || []).forEach(function (num) { if (num >= 1 && num <= PLAYER_MAX) starterNums[num] = true; });
             (r.extra.outList || []).forEach(function (num) { if (num >= 1 && num <= PLAYER_MAX) { starterNums[num] = true; outList.push(num); } });
           } else {
             extractStarterNumsFromNote(r.note).forEach(function (num) { starterNums[num] = true; });
-            var mJb = String(r.note).match(/JB:([^\s/]+)/);
-            if (mJb) gameJb[r.game] = mJb[1].replace("#", "").replace("(自軍ボール)", "◯").replace("(相手ボール)", "×");
-            var mOut = String(r.note).match(/外野\d+人\(([^)]*)\)/);
-            if (mOut && mOut[1]) {
-              mOut[1].split(",").forEach(function (tok) {
-                var num = Number(tok.replace("#", "").trim());
-                if (num >= 1 && num <= PLAYER_MAX) outList.push(num);
-              });
-            }
+            var mJb = String(r.note).match(/JB:([^\s/]+)/); if (mJb) gameJb[r.game] = mJb[1].replace("#", "").replace("(自軍ボール)", "◯").replace("(相手ボール)", "×");
+            var mOut = String(r.note).match(/外野\d+人\(([^)]*)\)/); if (mOut && mOut[1]) mOut[1].split(",").forEach(function (tok) { var num = Number(tok.replace("#", "").trim()); if (num >= 1 && num <= PLAYER_MAX) outList.push(num); });
           }
           gameOutNums[r.game] = outList.length ? outList.join(",") : "-";
           mapKeysSorted(starterNums).forEach(function (num) { starters[num] = (starters[num] || 0) + 1; });
         }
         if (r.rowType === "result") {
-          var opp = "", stageLabel = "", scoreText = "-", outcome = "", memo = "";
-          if (r.extra) {
-            opp = r.extra.opponent || "";
-            stageLabel = r.extra.shortStage || shortenStageLabel(r.extra.stageLabel || "");
-            scoreText = r.extra.scoreText || "-";
-            outcome = r.extra.outcome || "";
-            memo = r.extra.memo || "";
-          }
+          var opp = "", stageLabel = "", scoreText = "-", outcome = "";
+          if (r.extra) { opp = r.extra.opponent || ""; stageLabel = r.extra.shortStage || shortenStageLabel(r.extra.stageLabel || ""); scoreText = r.extra.scoreText || "-"; outcome = r.extra.outcome || ""; }
           var mList = String(r.note).match(/自軍残\d+人\(([^)]*)\)/);
-          if (mList && mList[1]) {
-            mList[1].split(",").forEach(function (tok) {
-              var num = Number(tok.replace("#", "").trim());
-              if (num >= 1 && num <= PLAYER_MAX) survCnt[num] = (survCnt[num] || 0) + 1;
-            });
-          }
+          if (mList && mList[1]) mList[1].split(",").forEach(function (tok) { var num = Number(tok.replace("#", "").trim()); if (num >= 1 && num <= PLAYER_MAX) survCnt[num] = (survCnt[num] || 0) + 1; });
           if (outcome === "勝") wins++; else if (outcome === "負") losses++; else if (outcome === "分") draws++;
           var baseOpp = opp.replace(/[①-⑳0-9]+$/, "").trim() || "不明";
           if (!oppStats[baseOpp]) oppStats[baseOpp] = { w: 0, l: 0, d: 0 };
           if (outcome === "勝") oppStats[baseOpp].w++; else if (outcome === "負") oppStats[baseOpp].l++; else if (outcome === "分") oppStats[baseOpp].d++;
-          gameResults.push({
-            game: r.game, opp: opp || "-", stageLabel: stageLabel, scoreText: scoreText,
-            outcome: outcome, jb: gameJb[r.game] || "-", outNums: gameOutNums[r.game] || "-", memo: memo
-          });
+          gameResults.push({ game: r.game, opp: opp || "-", stageLabel: stageLabel, scoreText: scoreText, outcome: outcome, jb: gameJb[r.game] || "-", outNums: gameOutNums[r.game] || "-" });
         }
       });
 
       var fmtRate = function (num, den) { return den > 0 ? Math.round((num / den) * 100) + "%" : ""; };
-      var totals = {};
-      REPORT_COLS.forEach(function (c) { totals[c.key] = 0; });
-      var totStarter = 0, totSurv = 0;
+      var totals = {}; REPORT_COLS.forEach(function (c) { totals[c.key] = 0; });
+      var totStarter = 0, totSurv = 0, rowsHtml = [];
 
-      var rowsHtml = [];
       for (var p = 1; p <= PLAYER_MAX; p++) {
-        var cm = counts[p];
-        var aOk = cm["アタック成功"] || 0, aNg = cm["アタック失敗"] || 0;
-        var thr = cm["スルー"] || 0, aPass = cm["アシストパス"] || 0;
-        var cOk = cm["キャッチ"] || 0, outCnt = cm["アウト"] || 0;
-        var pc = cm["パスカット"] || 0, ac = cm["アシストキャッチ"] || 0;
+        var cm = counts[p], aOk = cm["アタック成功"] || 0, aNg = cm["アタック失敗"] || 0, thr = cm["スルー"] || 0, aPass = cm["アシストパス"] || 0;
+        var cOk = cm["キャッチ"] || 0, outCnt = cm["アウト"] || 0, pc = cm["パスカット"] || 0, ac = cm["アシストキャッチ"] || 0;
         var stCnt = starters[p] || 0, svCnt = survCnt[p] || 0;
         var foulSum = FOUL_KEYS.reduce(function (acc, k) { return acc + (cm[k] || 0); }, 0);
-        var plusSum = aOk + thr + aPass + cOk + pc + ac;
-        var minusSum = foulSum + aNg + outCnt;
-        var contrib = plusSum - minusSum;
+        var plusSum = aOk + thr + aPass + cOk + pc + ac, minusSum = foulSum + aNg + outCnt, contrib = plusSum - minusSum;
         var hasActivity = (plusSum + minusSum + stCnt + svCnt) > 0;
         totStarter += stCnt; totSurv += svCnt;
-
         var tds = REPORT_COLS.map(function (col) {
           var val = "", clsList = [];
-          if (col.type === "rate") clsList.push("col-rate");
-          if (col.type === "foul") clsList.push("col-foul");
-          if (col.sep) clsList.push("contrib-sep");
-
+          if (col.type === "rate") clsList.push("col-rate"); if (col.type === "foul") clsList.push("col-foul"); if (col.sep) clsList.push("contrib-sep");
           if (col.key === "__ATK_RATE__") val = fmtRate(aOk, aOk + aNg);
           else if (col.key === "__CATCH_RATE__") val = fmtRate(cOk, cOk + outCnt);
           else if (col.key === "__STARTER__") val = stCnt || "";
           else if (col.key === "__SURV_CNT__") val = svCnt || "";
           else if (col.key === "__SURV_RATE__") val = fmtRate(svCnt, stCnt);
           else if (col.key === "__CONTRIB__") val = hasActivity ? contrib : "";
-          else {
-            var n = cm[col.key] || 0;
-            totals[col.key] = (totals[col.key] || 0) + n;
-            val = n || "";
-          }
+          else { var n = cm[col.key] || 0; totals[col.key] = (totals[col.key] || 0) + n; val = n || ""; }
           return '<td class="' + clsList.join(" ") + '">' + val + "</td>";
         }).join("");
         rowsHtml.push("<tr><td>" + p + '</td><td class="name-col">' + escapeHtml(meta.roster[p] || "") + "</td>" + tds + "</tr>");
       }
 
-      var tAtkOk = totals["アタック成功"] || 0, tAtkNg = totals["アタック失敗"] || 0;
-      var tCOk = totals["キャッチ"] || 0, tOut = totals["アウト"] || 0;
+      var tAtkOk = totals["アタック成功"] || 0, tAtkNg = totals["アタック失敗"] || 0, tCOk = totals["キャッチ"] || 0, tOut = totals["アウト"] || 0;
       var totalTds = REPORT_COLS.map(function (col) {
         var val = "", clsList = [];
-        if (col.type === "rate") clsList.push("col-rate");
-        if (col.type === "foul") clsList.push("col-foul");
-        if (col.sep) clsList.push("contrib-sep");
-
+        if (col.type === "rate") clsList.push("col-rate"); if (col.type === "foul") clsList.push("col-foul"); if (col.sep) clsList.push("contrib-sep");
         if (col.key === "__ATK_RATE__") val = fmtRate(tAtkOk, tAtkOk + tAtkNg);
         else if (col.key === "__CATCH_RATE__") val = fmtRate(tCOk, tCOk + tOut);
         else if (col.key === "__STARTER__") val = totStarter || "";
@@ -1416,106 +1067,62 @@
         return '<td class="' + clsList.join(" ") + '">' + val + "</td>";
       }).join("");
 
-      var colGroupHtml = '<colgroup><col style="width:2.5%"/><col style="width:5.5%"/><col style="width:3.54%" span="' + REPORT_COLS.length + '"/></colgroup>';
+      var colGroupHtml = '<colgroup><col style="width:2.3%"/><col style="width:5.4%"/>' + REPORT_COLS.map(function (col) { return '<col style="width:' + col.w + '%"/>'; }).join("") + "</colgroup>";
       var theadHtml = REPORT_COLS.map(function (col) {
-        var clsList = [];
-        if (col.type === "rate") clsList.push("col-rate");
-        if (col.type === "foul") clsList.push("col-foul");
-        if (col.sep) clsList.push("contrib-sep");
+        var clsList = []; if (col.type === "rate") clsList.push("col-rate"); if (col.type === "foul") clsList.push("col-foul"); if (col.sep) clsList.push("contrib-sep");
         return '<th class="' + clsList.join(" ") + '">' + escapeHtml(col.label) + "</th>";
       }).join("");
 
       var mid = Math.ceil(gameResults.length / 2);
       var mkRes = function (arr) {
         return arr.length ? '<table class="res-table"><thead><tr><th>試合</th><th>対戦相手</th><th>区分</th><th>結果</th><th>JB</th><th>外野</th></tr></thead><tbody>' +
-          arr.map(function (g) {
-            var cls = g.outcome === "勝" ? "win-row" : (g.outcome === "負" ? "lose-row" : "");
+          arr.map(function (g) { var cls = g.outcome === "勝" ? "win-row" : (g.outcome === "負" ? "lose-row" : "");
             return '<tr class="' + cls + '"><td>' + g.game + '</td><td style="text-align:left;">' + escapeHtml(g.opp) + '</td><td>' + escapeHtml(g.stageLabel || "-") + '</td><td class="res-cell">' + escapeHtml(g.scoreText) + '</td><td>' + escapeHtml(g.jb) + '</td><td>' + escapeHtml(g.outNums) + "</td></tr>";
           }).join("") + "</tbody></table>" : "";
       };
-
-      var oppSummaryRows = Object.keys(oppStats).map(function (name) {
-        var s = oppStats[name];
-        return '<tr><td style="text-align:left;">対 ' + escapeHtml(name) + "</td><td>" + s.w + "勝" + s.l + "敗" + s.d + "分</td></tr>";
-      }).join("") || '<tr><td colspan="2">結果未入力</td></tr>';
+      var oppSummaryRows = Object.keys(oppStats).map(function (name) { var s = oppStats[name]; return '<tr><td style="text-align:left;">対 ' + escapeHtml(name) + "</td><td>" + s.w + "勝" + s.l + "敗" + s.d + "分</td></tr>"; }).join("") || '<tr><td colspan="2">結果未入力</td></tr>';
 
       var baseTitle = (meta.tournament || "ドッジボール スタッツ") + "スコア表";
-      var datePart = meta.date ? " " + meta.date : "";
-      var venuePart = meta.venue ? " in" + meta.venue : "";
+      var datePart = meta.date ? " " + meta.date : "", venuePart = meta.venue ? " in" + meta.venue : "";
       var qualText = (meta.qualBlock || meta.qualRank) ? ("予選：" + (meta.qualBlock ? meta.qualBlock + "ブロック" : "") + (meta.qualRank ? meta.qualRank + "位" : "")) : "";
       var tourText = meta.tourResult ? ("トーナメント：" + meta.tourResult) : "";
       var subParts = [qualText, tourText].filter(Boolean);
       var summary = gameResults.length ? gameResults.length + "戦 " + wins + "勝 " + losses + "敗 " + draws + "分" : "試合結果なし";
 
       reportSheetEl.innerHTML =
-        '<div class="report-header">' +
-          '<div>' +
-            '<span class="report-title">' + escapeHtml(baseTitle + datePart + venuePart) + "</span>" +
-            (subParts.length ? ' <span class="report-submeta">（' + escapeHtml(subParts.join(" / ")) + "）</span>" : "") +
-          "</div>" +
-          '<div class="report-summary">' + escapeHtml(summary) + "</div>" +
-        "</div>" +
-        '<table class="report-table">' + colGroupHtml +
-          '<thead><tr class="group-head"><th colspan="2">選手</th><th colspan="5">オフェンス(O)</th><th colspan="12">O・Dミス / ファウル</th><th colspan="8">ディフェンス(D)</th><th class="contrib-sep">貢献</th></tr>' +
-          "<tr><th>#</th><th>名前</th>" + theadHtml + "</tr></thead>" +
-          "<tbody>" + rowsHtml.join("") + '<tr class="total-row"><td colspan="2">合計</td>' + totalTds + "</tr></tbody>" +
-        "</table>" +
-        '<div class="report-bottom-grid">' +
-          '<div class="report-results-grid">' + mkRes(gameResults.slice(0, mid)) + mkRes(gameResults.slice(mid)) + "</div>" +
-          '<table class="res-table"><thead><tr><th>相手別通算</th><th>戦績</th></tr></thead><tbody>' + oppSummaryRows + "</tbody></table>" +
-        "</div>";
+        '<div class="report-header"><div><span class="report-title">' + escapeHtml(baseTitle + datePart + venuePart) + "</span>" + (subParts.length ? ' <span class="report-submeta">（' + escapeHtml(subParts.join(" / ")) + "）</span>" : "") + '</div><div class="report-summary">' + escapeHtml(summary) + "</div></div>" +
+        '<table class="report-table">' + colGroupHtml + '<thead><tr class="group-head"><th colspan="2">選手</th><th colspan="5">オフェンス(O)</th><th colspan="12">O・Dミス / ファウル</th><th colspan="8">ディフェンス(D)</th><th class="contrib-sep">貢献</th></tr><tr><th>#</th><th>名前</th>' + theadHtml + "</tr></thead><tbody>" + rowsHtml.join("") + '<tr class="total-row"><td colspan="2">合計</td>' + totalTds + "</tr></tbody></table>" +
+        '<div class="report-bottom-grid"><div class="report-results-grid">' + mkRes(gameResults.slice(0, mid)) + mkRes(gameResults.slice(mid)) + '</div><table class="res-table"><thead><tr><th>相手別通算</th><th>戦績</th></tr></thead><tbody>' + oppSummaryRows + "</tbody></table></div>";
       reportModalEl.classList.add("open");
     }
     function closeReportModal() { reportModalEl.classList.remove("open"); }
+    function triggerPdfSave() { window.print(); }
 
     function classifyRow(row) {
       var t = String(row.target), isNum = /^\d+$/.test(t) && Number(t) >= 1 && Number(t) <= PLAYER_MAX;
       var division = "システム";
-      if (isNum) division = "自軍"; else if (row.rowType === "game" || row.rowType === "result" || row.rowType === "starter") division = "試合";
+      if (isNum) division = "自軍"; else if (row.rowType === "game" || row.rowType === "result" || row.rowType === "starter" || row.rowType === "meta") division = "試合";
       return { number: isNum ? t : "", division: division };
     }
     function buildCsvString() {
       var header = ["試合番号","時刻","対象","背番号","区分","種別","備考"];
-      var rows = logs.map(function (r) {
-        var info = classifyRow(r);
-        return [r.game, r.time, r.target, info.number, info.division, r.action, r.note].map(function (v) {
-          return '"' + String(v).replace(/"/g, '""') + '"';
-        }).join(",");
-      });
+      var rows = logs.map(function (r) { var info = classifyRow(r); return [r.game, r.time, r.target, info.number, info.division, r.action, r.note].map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(","); });
       return [header.join(",")].concat(rows).join("\n");
     }
-    function openCsvModal() {
-      if (!logs.length) { showToast("出力する記録がありません"); return; }
-      csvTextareaEl.value = buildCsvString(); copyCsvBtnEl.textContent = "コピー"; csvModalEl.classList.add("open");
-    }
+    function openCsvModal() { if (!logs.length) { showToast("出力する記録がありません"); return; } csvTextareaEl.value = buildCsvString(); copyCsvBtnEl.textContent = "コピー"; csvModalEl.classList.add("open"); }
     function closeCsvModal() { csvModalEl.classList.remove("open"); }
     function copyCsvText() {
       var text = csvTextareaEl.value; if (!text) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () {
-          copyCsvBtnEl.textContent = "コピー済み"; showToast("CSVをコピーしました"); vibrate(15);
-        }, function () { fallbackCopy(); });
-        return;
-      }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(function () { copyCsvBtnEl.textContent = "コピー済み"; showToast("CSVをコピーしました"); vibrate(15); }, function () { fallbackCopy(); }); return; }
       fallbackCopy();
     }
     function fallbackCopy() {
-      var copied = false;
-      try { csvTextareaEl.focus(); csvTextareaEl.select(); copied = document.execCommand("copy"); } catch (_) {}
-      if (copied) { copyCsvBtnEl.textContent = "コピー済み"; showToast("CSVをコピーしました"); vibrate(15); }
-      else { csvTextareaEl.focus(); csvTextareaEl.select(); showToast("手動コピーしてください"); }
+      var copied = false; try { csvTextareaEl.focus(); csvTextareaEl.select(); copied = document.execCommand("copy"); } catch (_) {}
+      if (copied) { copyCsvBtnEl.textContent = "コピー済み"; showToast("CSVをコピーしました"); vibrate(15); } else { csvTextareaEl.focus(); csvTextareaEl.select(); showToast("手動コピーしてください"); }
     }
 
-    initRadialMenu();
-    initQualRankSelect();
-    initRosterInputs();
-    initOpponentSelect();
-    createStarterPickers();
-    createResultPickers();
-    var restored = loadState();
-    refreshGridLabels();
-    createGrid();
-    renderLogs();
+    initRadialMenu(); initQualRankSelect(); initRosterInputs(); initOpponentSelect(); createStarterPickers(); createResultPickers();
+    var restored = loadState(); refreshGridLabels(); createGrid(); renderLogs();
     if (restored) showToast("前回の記録を復元しました（第" + gameCount + "試合 / " + logs.length + "件）");
   </script>
 </body>
